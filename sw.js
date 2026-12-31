@@ -1,6 +1,6 @@
 /* AttackAware — modo offline. Guarda a app; os dados são guardados pela própria app. */
-var VERSION = 'ca-v7';
-var SHELL = ['./', 'index.html', 'styles.css?v=6', 'app.js?v=6', 'config.js?v=6', 'map-data.js?v=6', 'manifest.webmanifest', 'privacy.html',
+var VERSION = 'ca-v8';
+var SHELL = ['./', 'index.html', 'styles.css?v=7', 'app.js?v=7', 'config.js?v=7', 'map-data.js?v=7', 'extras.js?v=7', 'manifest.webmanifest', 'privacy.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

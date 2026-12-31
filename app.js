@@ -58,7 +58,7 @@
       installOther: 'No Android: menu do navegador e "Instalar app" ou "Adicionar ao ecrã principal".',
       privacyLink: 'Política de privacidade', contactLink: 'Contacto',
       aboutTitle: 'Fontes e privacidade',
-      about: 'O AttackAware resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: tema, idioma e escolhas ficam só neste dispositivo.',
+      about: 'O AttackAware resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: as visitas são apenas contadas de forma anónima, sem cookies. Tema, idioma e escolhas ficam só neste dispositivo.',
       sourcesLabel: 'Fontes: ', skip: 'Saltar para o conteúdo'
     },
     en: {
@@ -115,7 +115,7 @@
       installOther: 'On Android: open the browser menu and tap "Install app" or "Add to Home screen".',
       privacyLink: 'Privacy policy', contactLink: 'Contact',
       aboutTitle: 'Sources and privacy',
-      about: 'AttackAware automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: theme, language and choices stay on this device.',
+      about: 'AttackAware automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: visits are only counted anonymously, without cookies. Theme, language and choices stay on this device.',
       sourcesLabel: 'Sources: ', skip: 'Skip to content'
     },
     fr: {
@@ -172,7 +172,7 @@
       installOther: 'Sur Android : menu du navigateur, puis « Installer l\u2019application » ou « Ajouter à l\u2019écran d\u2019accueil ».',
       privacyLink: 'Politique de confidentialité', contactLink: 'Contact',
       aboutTitle: 'Sources et confidentialité',
-      about: 'AttackAware résume automatiquement des actualités et des alertes publiques et renvoie toujours à la source d\u2019origine. Les actions proposées sont des conseils généraux, identiques pour chaque type d\u2019incident. Pas de compte, pas de publicité, pas de suivi : thème, langue et choix restent sur cet appareil.',
+      about: 'AttackAware résume automatiquement des actualités et des alertes publiques et renvoie toujours à la source d\u2019origine. Les actions proposées sont des conseils généraux, identiques pour chaque type d\u2019incident. Pas de compte, pas de publicité, pas de suivi : les visites sont seulement comptées de façon anonyme, sans cookies. Thème, langue et choix restent sur cet appareil.',
       sourcesLabel: 'Sources : ', skip: 'Aller au contenu'
     }
   };
@@ -555,6 +555,7 @@
   function screenBreaches(main) {
     main.appendChild(el('a', { class: 'btn primary', href: 'https://haveibeenpwned.com/', target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().checkEmail]));
     main.appendChild(el('p', { class: 'hint', text: t().hibpNote }));
+    var pw = EX && EX.pwCard(); if (pw) main.appendChild(pw);
     listOf(main, byDate(S.data.breaches || []));
     main.appendChild(el('p', { class: 'fine', text: t().hibpCredit }));
   }
@@ -686,6 +687,7 @@
         ]);
       }))
     ]));
+    if (EX) main.appendChild(EX.quizCard());
     main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.helpTitle }), el('ol', { class: 'steps' }, L.helpSteps.map(function (s) {
       return el('li', {}, [el('strong', { text: s[0] + '. ' }), s[1]]);
     }))]));
@@ -841,6 +843,9 @@
     main.scrollTop = keepScroll ? top : 0;
   }
 
+  /* ================= Extras (palavras-passe, jogo, estatísticas) ================= */
+  var EX = window.AAExtras ? window.AAExtras({ el: el, toast: toast, lang: function () { return S.lang; }, copied: function () { return t().copied; } }) : null;
+
   /* ================= Arranque ================= */
   applyTheme();
   document.getElementById('btn-settings').addEventListener('click', openSettings);
@@ -851,9 +856,10 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.data && S.data.updatedAt && Date.now() - new Date(S.data.updatedAt).getTime() > 30 * 60 * 1000) loadData();
   });
-  var HASH_TABS = { '#map': 0, '#alerts': 1, '#breaches': 2, '#history': 3, '#help': 4 };
+  var HASH_TABS = { '#map': 0, '#alerts': 1, '#breaches': 2, '#history': 3, '#help': 4, '#quiz': 4, '#password': 2 };
   if (HASH_TABS[location.hash] !== undefined) S.tab = HASH_TABS[location.hash];
   render();
+  if (location.hash === '#quiz' && EX) setTimeout(EX.openQuiz, 300);
   loadData();
   if (S.push && PUSH.appId && pushSupported()) loadOneSignal(pushSetLang);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* funciona sem modo offline */ });
