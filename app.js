@@ -834,6 +834,7 @@
     document.documentElement.lang = L.locale;
     document.querySelector('.skip').textContent = L.skip;
     document.getElementById('btn-settings').setAttribute('aria-label', L.settings);
+    document.getElementById('btn-search').setAttribute('aria-label', SX[S.lang].title);
     document.getElementById('updated').textContent = S.data && S.data.updatedAt ? L.updated(ago(S.data.updatedAt)) : '';
     var nav = document.getElementById('tabs'); nav.textContent = ''; nav.setAttribute('aria-label', { pt: 'Secções', en: 'Sections', fr: 'Sections' }[S.lang]);
     L.tabs.forEach(function (name, i) {
@@ -1002,12 +1003,107 @@
     if (document.visibilityState === 'visible' && navigator.onLine && !S.replay && S.status !== 'sample') loadData();
   }, 5 * 60 * 1000);
 
+  /* ================= Pesquisa ================= */
+  var SX = {
+    pt: { title: 'Pesquisar', ph: 'Ex.: ransomware, Portugal, WhatsApp…', hint: 'Pesquisa em notícias, alertas e fugas dos últimos 60 dias, em português, inglês e francês.',
+      try: 'Experimente:', none: 'Nada encontrado. Experimente outra palavra ou o nome em inglês.', count: function (n, more) { return (more ? 'Mais de ' : '') + n + (n === 1 ? ' resultado' : ' resultados'); },
+      sec: { news: 'Notícia', alerts: 'Alerta', breaches: 'Fuga' }, onMap: 'Ver no mapa', ex: ['ransomware', 'Portugal', 'WhatsApp', 'router', 'burla', 'Microsoft'] },
+    en: { title: 'Search', ph: 'E.g. ransomware, Portugal, WhatsApp…', hint: 'Searches news, alerts and breaches from the last 60 days, in English, Portuguese and French.',
+      try: 'Try:', none: 'Nothing found. Try another word.', count: function (n, more) { return (more ? 'More than ' : '') + n + (n === 1 ? ' result' : ' results'); },
+      sec: { news: 'News', alerts: 'Alert', breaches: 'Breach' }, onMap: 'Show on map', ex: ['ransomware', 'Portugal', 'WhatsApp', 'router', 'scam', 'Microsoft'] },
+    fr: { title: 'Rechercher', ph: 'Ex. : rançongiciel, France, WhatsApp…', hint: 'Recherche dans les actualités, alertes et fuites des 60 derniers jours, en français, anglais et portugais.',
+      try: 'Essayez :', none: 'Aucun résultat. Essayez un autre mot ou le terme anglais.', count: function (n, more) { return (more ? 'Plus de ' : '') + n + (n === 1 ? ' résultat' : ' résultats'); },
+      sec: { news: 'Actualité', alerts: 'Alerte', breaches: 'Fuite' }, onMap: 'Voir sur la carte', ex: ['rançongiciel', 'France', 'WhatsApp', 'routeur', 'arnaque', 'Microsoft'] }
+  };
+  function norm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function regionName(code, loc) { try { return new Intl.DisplayNames([loc], { type: 'region' }).of(code); } catch (e) { return ''; } }
+  var SIDX = { data: null, list: [] };
+  function searchIndex() {
+    if (SIDX.data === S.data) return SIDX.list;
+    var out = [], d = S.data || {};
+    [['news', d.news || []], ['alerts', d.alerts || []], ['breaches', d.breaches || []]].forEach(function (pair) {
+      pair[1].forEach(function (it) {
+        var parts = [it.name, it.domain, it.srcName, it.cve];
+        Object.keys(it.title || {}).forEach(function (k) { parts.push(it.title[k]); });
+        var ty = it.src === 'hibp' ? 'breach' : it.type;
+        ['pt', 'en', 'fr'].forEach(function (lg) {
+          parts.push(T[lg].types[ty]);
+          (it.svc || []).forEach(function (v) { if (T[lg].chips && T[lg].chips[v]) parts.push(T[lg].chips[v]); });
+          if (it.country && it.country.code) parts.push(regionName(it.country.code, T[lg].locale));
+          if (it.classes && it.classes[lg]) parts.push(it.classes[lg].join(' '));
+        });
+        if (it.country && it.country.code) parts.push(it.country.code);
+        if (it.exploited) parts.push('exploited explorada exploitee zero-day');
+        out.push({ it: it, sec: pair[0], ty: ty, txt: norm(parts.filter(Boolean).join(' \u2022 ')) });
+      });
+    });
+    out.sort(function (a, b) { return a.it.date < b.it.date ? 1 : -1; });
+    SIDX = { data: S.data, list: out };
+    return out;
+  }
+  function searchRun(q) {
+    var words = norm(q).split(/\s+/).filter(function (w) { return w.length >= 2; });
+    if (!words.length) return null;
+    return searchIndex().filter(function (r) { return words.every(function (w) { return r.txt.indexOf(w) >= 0; }); });
+  }
+  function highlight(text, q) {
+    var words = String(q).trim().split(/\s+/).filter(function (w) { return w.length >= 2; }).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    if (!words.length) return [text];
+    var parts = String(text).split(new RegExp('(' + words.join('|') + ')', 'gi'));
+    return parts.map(function (p, i) { return i % 2 ? el('mark', { text: p }) : p; });
+  }
+  function openSearch(q0) {
+    var dlg = document.getElementById('search'), X = SX[S.lang];
+    dlg.textContent = '';
+    var input = el('input', { type: 'search', id: 'search-q', class: 'inp', placeholder: X.ph, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'search-count', enterkeyhint: 'search' });
+    var count = el('p', { id: 'search-count', class: 'hint', role: 'status', 'aria-live': 'polite' });
+    var results = el('div', { class: 'search-res' });
+    var timer = null;
+    function show() {
+      var q = input.value, res = searchRun(q);
+      results.textContent = '';
+      if (res === null) {
+        count.textContent = X.hint;
+        results.appendChild(el('div', { class: 'search-ex' }, [el('span', { class: 'hint', text: X.try })].concat(X.ex.map(function (w) {
+          return el('button', { type: 'button', class: 'chip', text: w, on: { click: function () { input.value = w; show(); input.focus(); } } });
+        }))));
+        return;
+      }
+      var LIM = 60, shown = res.slice(0, LIM);
+      count.textContent = res.length ? X.count(Math.min(res.length, LIM), res.length > LIM) : X.none;
+      shown.forEach(function (r) {
+        var it = r.it, url = safeUrl(it.url), tl = titleOf(it).text;
+        var meta = [X.sec[r.sec], t().types[r.ty] || '', it.srcName, it.country && it.country.code ? countryName(it.country.code) : '', ago(it.date)].filter(Boolean).join(' \u00B7 ');
+        var titleEl = url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, highlight(tl, q)) : el('span', { class: 'ttl' }, highlight(tl, q));
+        var act = it.country && it.country.code && r.sec === 'news' ? el('button', { type: 'button', class: 'lnk', on: { click: function () {
+          dlg.close(); S.tab = 0; S.type = null; S.country = null; render(); var code = it.country.code; setTimeout(function () { pickCountry(code); }, 30);
+        } } }, [icon('tab0'), X.onMap]) : null;
+        results.appendChild(el('div', { class: 'line-item' + (isNew(it) ? ' is-new' : '') }, [badge(r.ty), el('div', { class: 'txt' }, [titleEl, el('p', { class: 'meta', text: meta }), act])]));
+      });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(show, 120); });
+    dlg.appendChild(el('div', { class: 'sheet-in' }, [
+      el('div', { class: 'sheet-head' }, [el('h2', { id: 'search-title', text: X.title }),
+        el('button', { type: 'button', class: 'close', 'aria-label': t().close, text: '\u00D7', on: { click: function () { dlg.close(); } } })]),
+      el('label', { for: 'search-q', class: 'vh', text: X.title }),
+      input, count, results
+    ]));
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    input.value = q0 || ''; show(); input.focus();
+  }
+
   /* ================= Extras (palavras-passe, jogo, estatísticas) ================= */
   var EX = window.AAExtras ? window.AAExtras({ el: el, toast: toast, lang: function () { return S.lang; }, copied: function () { return t().copied; } }) : null;
 
   /* ================= Arranque ================= */
   applyTheme();
   document.getElementById('btn-settings').addEventListener('click', openSettings);
+  document.getElementById('btn-search').addEventListener('click', function () { openSearch(''); });
+  document.getElementById('search').addEventListener('click', function (e) { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if ((e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) { e.preventDefault(); openSearch(''); }
+  });
   document.getElementById('settings').addEventListener('click', function (e) { if (e.target === e.currentTarget) e.currentTarget.close(); });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEvt = e; if (S.tab === 4) render(true); });
   window.addEventListener('online', function () { loadData(); });
@@ -1019,6 +1115,7 @@
   if (HASH_TABS[location.hash] !== undefined) S.tab = HASH_TABS[location.hash];
   render();
   if (location.hash === '#quiz' && EX) setTimeout(EX.openQuiz, 300);
+  if (/^#search/.test(location.hash)) setTimeout(function () { openSearch(decodeURIComponent((location.hash.split('=')[1] || '').replace(/\+/g, ' '))); }, 300);
   loadData();
   if (S.push && PUSH.appId && pushSupported()) loadOneSignal(pushSetLang);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* funciona sem modo offline */ });
