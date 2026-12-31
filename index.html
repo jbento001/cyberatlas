@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CyberAtlas</title>
 <meta name="description" content="Ciberataques e alertas de segurança no mundo, explicados de forma simples, com o que fazer a seguir.">
-<meta name="theme-color" content="#0f1e36">
+<meta name="theme-color" content="#0b1b36">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,11 +15,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="styles.css">
 <script>
-  try {
-    var t = localStorage.getItem('ca-theme');
-    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  (function () {
+    var t = 'system';
+    try { t = localStorage.getItem('ca-theme') || 'system'; } catch (e) { /* sem armazenamento */ }
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
-  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  })();
 </script>
 <script src="config.js" defer></script>
 <script src="map-data.js" defer></script>
@@ -28,19 +29,20 @@
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
 <header class="top">
-  <div class="top-text">
-    <p class="brand">CyberAtlas</p>
-    <h1 id="title">Mapa</h1>
-    <p id="subtitle" class="sub"></p>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="#dbe6fa" stroke-width="2.2"/><ellipse cx="16" cy="16" rx="5.5" ry="12.5" fill="none" stroke="#8fc0ff" stroke-width="1.6"/><path d="M3.8 12h24.4M3.8 20h24.4M16 3.5v25" stroke="#8fc0ff" stroke-width="1.6"/><circle cx="23.5" cy="9" r="3.6" fill="#ff6b5b" stroke="#0b1b36" stroke-width="1.6"/></svg>
+    <span>CyberAtlas</span>
   </div>
-  <div class="top-actions">
-    <button type="button" id="btn-theme" class="top-btn"></button>
-    <button type="button" id="btn-lang" class="top-btn"></button>
-  </div>
+  <p id="updated" class="updated"></p>
+  <button type="button" id="btn-settings" class="icon-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>
+  </button>
 </header>
 <div id="banner" class="banner" role="status" hidden></div>
 <main id="main" tabindex="-1"></main>
-<nav class="tabs" id="tabs" aria-label="Secções"></nav>
+<nav class="tabs" id="tabs"></nav>
+<dialog id="settings" class="sheet" aria-labelledby="settings-title"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 <noscript><p class="noscript">O CyberAtlas precisa de JavaScript ativo. / CyberAtlas needs JavaScript enabled.</p></noscript>
 </body>
 </html>

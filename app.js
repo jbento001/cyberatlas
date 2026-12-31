@@ -2,72 +2,105 @@
 (function () {
   'use strict';
 
+  /* ================= Textos ================= */
   var T = {
     pt: {
-      tabs: ['Mapa', 'Alertas', 'Fugas', 'Ajuda'],
-      subs: ['Incidentes no mundo', 'Falhas e avisos oficiais', 'Dados expostos recentemente', 'Fui atacado, e agora?'],
-      themeToDark: 'Escuro', themeToLight: 'Claro', themeLabelDark: 'Mudar para tema escuro', themeLabelLight: 'Mudar para tema claro',
-      langBtn: 'EN', langLabel: 'Switch to English',
-      mineQ: 'Afeta-me? Escolha o que usa', mineHint: 'O que o afeta aparece primeiro. As escolhas ficam só neste dispositivo.',
-      chips: { email: 'Email', sms: 'SMS', browser: 'Navegador', router: 'Router', net: 'Internet em casa', phone: 'Telemóvel', computer: 'Computador' },
-      types: { ransom: 'Ransomware', phish: 'Burla / phishing', breach: 'Fuga de dados', outage: 'Indisponibilidade', router: 'Router', patch: 'Falha de segurança', other: 'Incidente' },
-      exploited: 'A ser explorada', affects: 'Afeta-te', todo: 'O que fazer agora', read: 'Ler na fonte',
-      autoTr: 'tradução automática', mapHint: 'Toque num país. Mostra onde está a vítima, quando a notícia o indica.',
-      noPlace: function (n) { return n === 1 ? '1 notícia não indica o país.' : n + ' notícias não indicam o país.'; },
+      locale: 'pt-PT',
+      tabs: ['Mapa', 'Alertas', 'Fugas', 'Histórico', 'Ajuda'],
+      titles: ['Incidentes no mundo', 'Alertas', 'Fugas de dados', 'Histórico', 'Ajuda'],
+      subs: ['', 'Falhas a ser exploradas e avisos oficiais', 'Serviços que expuseram dados de clientes', 'Evolução dos incidentes ao longo do tempo', 'O que fazer e como prevenir'],
+      settings: 'Definições', close: 'Fechar', theme: 'Tema', themes: ['Dispositivo', 'Claro', 'Escuro'], language: 'Idioma',
+      updated: function (a) { return 'Atualizado ' + a; },
+      stats: ['Incidentes nas últimas 24 h', 'Falhas exploradas (7 dias)', 'Fugas novas (7 dias)'],
+      zoomIn: 'Aproximar', zoomOut: 'Afastar', world: 'Mundo', less: 'Menos', more: 'Mais',
+      mapHint: 'Toque num país colorido ou escolha-o na lista. O mapa mostra onde está a vítima, quando a notícia o indica.',
+      noPlace: function (n) { return n === 1 ? '1 notícia sem país indicado.' : n + ' notícias sem país indicado.'; },
+      countries: 'Países com incidentes', all: 'Todos', filterBy: 'Filtrar por tipo',
+      inCountry: function (c, n) { return n + (n === 1 ? ' incidente em ' : ' incidentes em ') + c; },
       pinLabel: function (c, n) { return c + ': ' + n + (n === 1 ? ' incidente' : ' incidentes'); },
-      showAll: 'Ver todos os países', countries: 'Países com incidentes', onlyCountry: function (c) { return 'A mostrar só: ' + c; },
-      empty: 'Sem itens nos últimos dias.', updated: 'Atualizado', sample: 'Dados de exemplo: a recolha automática ainda não está ligada.',
-      stale: 'Os dados podem estar desatualizados.', offline: 'Sem ligação: a mostrar os últimos dados guardados.', loadFail: 'Não foi possível carregar os dados. Tente mais tarde.',
-      people: function (n) { return n.toLocaleString('pt-PT') + ' contas afetadas'; },
-      exposed: 'Dados expostos: ', breachDate: 'Data da fuga: ', checkEmail: 'Verificar o meu email', hibpNote: 'Abre o site Have I Been Pwned. O CyberAtlas não vê o seu email.',
+      mine: 'Os meus serviços', mineNone: 'Escolha o que usa para ver primeiro o que o afeta',
+      mineSome: function (n) { return n + (n === 1 ? ' escolhido' : ' escolhidos'); },
+      mineHint: 'O que o afeta aparece primeiro, com a etiqueta "Afeta-te". As escolhas ficam só neste dispositivo.',
+      chips: { email: 'Email', sms: 'SMS', browser: 'Navegador', router: 'Router', net: 'Internet em casa', phone: 'Telemóvel', computer: 'Computador' },
+      types: { ransom: 'Ransomware', phish: 'Burla', breach: 'Fuga de dados', outage: 'Serviço em baixo', patch: 'Falha de segurança', router: 'Router', other: 'Incidente' },
+      groups: { ransom: 'Ransomware', phish: 'Burlas', breach: 'Fugas', flaw: 'Falhas', other: 'Outros' },
+      exploited: 'A ser explorada', affects: 'Afeta-te', todo: 'O que fazer agora', read: 'Fonte', share: 'Partilhar',
+      copied: 'Ligação copiada', autoTr: 'tradução automática', empty: 'Sem itens para mostrar.',
+      sample: 'Dados de exemplo: a recolha automática ainda não está ligada.', stale: 'Os dados podem estar desatualizados.',
+      offline: 'Sem ligação: a mostrar os últimos dados guardados.', loadFail: 'Não foi possível carregar os dados. Tente mais tarde.',
+      people: function (n) { return n.toLocaleString('pt-PT') + ' contas'; }, exposed: 'Dados expostos: ', breachDate: 'Fuga em ',
+      checkEmail: 'Verificar o meu email', hibpNote: 'Abre o site Have I Been Pwned. O CyberAtlas não vê o seu email.',
       hibpCredit: 'Dados de fugas: Have I Been Pwned (CC BY 4.0).',
+      down: 'Um serviço não funciona?', downText: 'Veja se outras pessoas têm o mesmo problema.', downPt: 'Downdetector Portugal', downWorld: 'Outros países',
+      ranges: ['30 dias', '90 dias', '12 meses'], totals: ['Notícias', 'Alertas', 'Fugas'],
+      chartLabel: function (n, r) { return n + ' registos em ' + r + '.'; }, topCountries: 'Países mais afetados',
+      recent: 'Registo dos últimos 60 dias', showMore: 'Mostrar mais', today: 'Hoje', yesterday: 'Ontem',
+      historyStart: 'O histórico vai crescendo a cada hora. Volte daqui a uns dias para ver a evolução.',
+      checkTitle: 'Proteger-me em 10 minutos', checkDone: function (a, b) { return a + ' de ' + b + ' feitos'; },
+      checks: ['Ative a verificação em dois passos no email.', 'Use um gestor de palavras-passe ou, pelo menos, uma palavra-passe diferente em cada site.', 'Ative as atualizações automáticas no telemóvel e no computador.', 'Mude a palavra-passe de origem do router de casa.', 'Verifique o seu email no Have I Been Pwned.', 'Combine com a família uma palavra-código para pedidos de dinheiro.'],
+      helpTitle: 'Fui atacado, e agora?',
       helpSteps: [
         ['Proteja o email primeiro', 'A partir de um dispositivo seguro, mude a palavra-passe, termine as outras sessões e ative a verificação em dois passos. O email permite recuperar as outras contas.'],
         ['Contacte o banco, se houver dinheiro ou cartões em causa', 'Ligue para o número oficial que está no cartão. Não use contactos recebidos por mensagem.'],
-        ['Mude palavras-passe repetidas', 'Onde usava a mesma palavra-passe, mude-a. Um gestor de palavras-passe ajuda.'],
-        ['Guarde provas e denuncie', 'Faça capturas de ecrã das mensagens e apresente queixa. Em Portugal: Polícia Judiciária ou PSP/GNR; incidentes também podem ser reportados ao CERT.PT.']
+        ['Mude palavras-passe repetidas', 'Onde usava a mesma palavra-passe, mude-a.'],
+        ['Guarde provas e denuncie', 'Faça capturas de ecrã e apresente queixa à Polícia Judiciária, PSP ou GNR. Incidentes também podem ser reportados ao CERT.PT.']
       ],
-      scamsTitle: 'Sinais de burla', scams: ['Urgência ("a sua conta será bloqueada hoje")', 'Pedido de códigos, palavras-passe ou dados do cartão', 'Ligações encurtadas ou endereços parecidos com os oficiais', 'Pagamentos pequenos para "desbloquear" uma encomenda', 'Alguém conhecido a pedir dinheiro por um número novo'],
+      scamsTitle: 'Sinais de burla', scams: ['Urgência ("a sua conta será bloqueada hoje")', 'Pedido de códigos, palavras-passe ou dados do cartão', 'Ligações encurtadas ou endereços parecidos com os oficiais', 'Pagamentos pequenos para "libertar" uma encomenda', 'Alguém conhecido a pedir dinheiro a partir de um número novo'],
       installTitle: 'Instalar a app', installBtn: 'Instalar o CyberAtlas',
       installIos: 'No iPhone: toque em Partilhar e depois em "Adicionar ao ecrã principal".',
       installOther: 'No Android: menu do navegador e "Instalar app" ou "Adicionar ao ecrã principal".',
       aboutTitle: 'Fontes e privacidade',
-      about: 'O CyberAtlas resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio; o tema, o idioma e as suas escolhas ficam só neste dispositivo.',
-      sourcesLabel: 'Fontes: ',
-      skip: 'Saltar para o conteúdo'
+      about: 'O CyberAtlas resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: tema, idioma e escolhas ficam só neste dispositivo.',
+      sourcesLabel: 'Fontes: ', skip: 'Saltar para o conteúdo'
     },
     en: {
-      tabs: ['Map', 'Alerts', 'Breaches', 'Help'],
-      subs: ['Incidents worldwide', 'Flaws and official warnings', 'Recently exposed data', 'I was attacked. What now?'],
-      themeToDark: 'Dark', themeToLight: 'Light', themeLabelDark: 'Switch to dark theme', themeLabelLight: 'Switch to light theme',
-      langBtn: 'PT', langLabel: 'Mudar para português',
-      mineQ: 'Does it affect me? Pick what you use', mineHint: 'What affects you comes first. Choices stay on this device only.',
-      chips: { email: 'Email', sms: 'Text messages', browser: 'Web browser', router: 'Router', net: 'Home internet', phone: 'Phone', computer: 'Computer' },
-      types: { ransom: 'Ransomware', phish: 'Scam / phishing', breach: 'Data breach', outage: 'Outage', router: 'Router', patch: 'Security flaw', other: 'Incident' },
-      exploited: 'Being exploited', affects: 'Affects you', todo: 'What to do now', read: 'Read at source',
-      autoTr: 'machine translation', mapHint: 'Tap a country. It shows where the victim is, when the story says so.',
-      noPlace: function (n) { return n === 1 ? '1 story does not name a country.' : n + ' stories do not name a country.'; },
+      locale: 'en-GB',
+      tabs: ['Map', 'Alerts', 'Breaches', 'History', 'Help'],
+      titles: ['Incidents worldwide', 'Alerts', 'Data breaches', 'History', 'Help'],
+      subs: ['', 'Flaws being exploited and official warnings', 'Services that exposed customer data', 'How incidents evolve over time', 'What to do and how to prevent it'],
+      settings: 'Settings', close: 'Close', theme: 'Theme', themes: ['Device', 'Light', 'Dark'], language: 'Language',
+      updated: function (a) { return 'Updated ' + a; },
+      stats: ['Incidents in the last 24 h', 'Exploited flaws (7 days)', 'New breaches (7 days)'],
+      zoomIn: 'Zoom in', zoomOut: 'Zoom out', world: 'World', less: 'Fewer', more: 'More',
+      mapHint: 'Tap a coloured country or pick it from the list. The map shows where the victim is, when the story says so.',
+      noPlace: function (n) { return n === 1 ? '1 story names no country.' : n + ' stories name no country.'; },
+      countries: 'Countries with incidents', all: 'All', filterBy: 'Filter by type',
+      inCountry: function (c, n) { return n + (n === 1 ? ' incident in ' : ' incidents in ') + c; },
       pinLabel: function (c, n) { return c + ': ' + n + (n === 1 ? ' incident' : ' incidents'); },
-      showAll: 'Show all countries', countries: 'Countries with incidents', onlyCountry: function (c) { return 'Showing only: ' + c; },
-      empty: 'Nothing in the last few days.', updated: 'Updated', sample: 'Sample data: automatic collection is not connected yet.',
-      stale: 'Data may be out of date.', offline: 'Offline: showing the last saved data.', loadFail: 'Could not load data. Please try again later.',
-      people: function (n) { return n.toLocaleString('en-GB') + ' accounts affected'; },
-      exposed: 'Exposed data: ', breachDate: 'Breach date: ', checkEmail: 'Check my email', hibpNote: 'Opens the Have I Been Pwned website. CyberAtlas never sees your email.',
+      mine: 'My services', mineNone: 'Pick what you use to see what affects you first',
+      mineSome: function (n) { return n + ' selected'; },
+      mineHint: 'What affects you comes first, tagged "Affects you". Choices stay on this device only.',
+      chips: { email: 'Email', sms: 'Text messages', browser: 'Web browser', router: 'Router', net: 'Home internet', phone: 'Phone', computer: 'Computer' },
+      types: { ransom: 'Ransomware', phish: 'Scam', breach: 'Data breach', outage: 'Outage', patch: 'Security flaw', router: 'Router', other: 'Incident' },
+      groups: { ransom: 'Ransomware', phish: 'Scams', breach: 'Breaches', flaw: 'Flaws', other: 'Other' },
+      exploited: 'Being exploited', affects: 'Affects you', todo: 'What to do now', read: 'Source', share: 'Share',
+      copied: 'Link copied', autoTr: 'machine translation', empty: 'Nothing to show.',
+      sample: 'Sample data: automatic collection is not connected yet.', stale: 'Data may be out of date.',
+      offline: 'Offline: showing the last saved data.', loadFail: 'Could not load data. Please try again later.',
+      people: function (n) { return n.toLocaleString('en-GB') + ' accounts'; }, exposed: 'Exposed data: ', breachDate: 'Breached on ',
+      checkEmail: 'Check my email', hibpNote: 'Opens the Have I Been Pwned website. CyberAtlas never sees your email.',
       hibpCredit: 'Breach data: Have I Been Pwned (CC BY 4.0).',
+      down: 'Is a service not working?', downText: 'See whether other people have the same problem.', downPt: 'Downdetector Portugal', downWorld: 'Other countries',
+      ranges: ['30 days', '90 days', '12 months'], totals: ['News', 'Alerts', 'Breaches'],
+      chartLabel: function (n, r) { return n + ' records in ' + r + '.'; }, topCountries: 'Most affected countries',
+      recent: 'Log of the last 60 days', showMore: 'Show more', today: 'Today', yesterday: 'Yesterday',
+      historyStart: 'History grows every hour. Come back in a few days to see the trend.',
+      checkTitle: 'Protect myself in 10 minutes', checkDone: function (a, b) { return a + ' of ' + b + ' done'; },
+      checks: ['Turn on two-step verification for your email.', 'Use a password manager, or at least a different password for each site.', 'Turn on automatic updates on your phone and computer.', 'Change the default password of your home router.', 'Check your email on Have I Been Pwned.', 'Agree a code word with your family for money requests.'],
+      helpTitle: 'I was attacked. What now?',
       helpSteps: [
         ['Secure your email first', 'From a safe device, change the password, sign out other sessions and turn on two-step verification. Your email can reset your other accounts.'],
         ['Call your bank if money or cards are involved', 'Use the official number on your card. Never use contacts sent to you in a message.'],
-        ['Change reused passwords', 'Wherever you used the same password, change it. A password manager helps.'],
-        ['Keep evidence and report it', 'Take screenshots of the messages and report it to the police in your country.']
+        ['Change reused passwords', 'Wherever you used the same password, change it.'],
+        ['Keep evidence and report it', 'Take screenshots and report it to the police in your country.']
       ],
       scamsTitle: 'Signs of a scam', scams: ['Urgency ("your account will be blocked today")', 'Requests for codes, passwords or card details', 'Short links or addresses that look like the official ones', 'Small payments to "release" a parcel', 'Someone you know asking for money from a new number'],
       installTitle: 'Install the app', installBtn: 'Install CyberAtlas',
       installIos: 'On iPhone: tap Share, then "Add to Home Screen".',
       installOther: 'On Android: open the browser menu and tap "Install app" or "Add to Home screen".',
       aboutTitle: 'Sources and privacy',
-      about: 'CyberAtlas automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking; theme, language and your choices stay on this device.',
-      sourcesLabel: 'Sources: ',
-      skip: 'Skip to content'
+      about: 'CyberAtlas automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: theme, language and choices stay on this device.',
+      sourcesLabel: 'Sources: ', skip: 'Skip to content'
     }
   };
 
@@ -81,26 +114,49 @@
     other: { pt: ['Mantenha o sistema e as apps atualizados.', 'Use palavras-passe diferentes e verificação em dois passos.'], en: ['Keep your system and apps up to date.', 'Use different passwords and two-step verification.'] }
   };
   var MONEY = { pt: 'Vigie os movimentos da conta e do cartão.', en: 'Watch your bank and card statements.' };
-  var TONE = { ransom: 'red', phish: 'amber', breach: 'blue', outage: 'red', router: 'amber', patch: 'amber', other: 'grey' };
-  var PIN = { ransom: 'red', outage: 'red', phish: 'amber', router: 'amber', patch: 'amber', breach: 'blue', other: 'blue' };
+  var TONE = { ransom: 'red', phish: 'amber', breach: 'blue', outage: 'violet', patch: 'violet', router: 'violet', other: 'grey' };
+  var GROUP = { ransom: 'ransom', phish: 'phish', breach: 'breach', patch: 'flaw', router: 'flaw', outage: 'other', other: 'other' };
+  var GROUP_ORDER = ['ransom', 'phish', 'breach', 'flaw', 'other'];
+  var GROUP_COLOR = { ransom: '--red', phish: '--amber', breach: '--blue', flaw: '--violet', other: '--grey' };
+  var TYPE_ORDER = ['ransom', 'phish', 'breach', 'patch', 'router', 'outage', 'other'];
   var CHIP_IDS = ['email', 'sms', 'browser', 'router', 'net', 'phone', 'computer'];
 
-  /* ---------- estado ---------- */
-  function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
-
-  var S = {
-    lang: load('ca-lang', /^pt/i.test(navigator.language || '') ? 'pt' : 'en'),
-    theme: document.documentElement.dataset.theme || 'light',
-    tab: 0,
-    mine: load('ca-mine', []),
-    country: null,
-    data: null,
-    status: 'loading', // loading | live | cached | sample | fail
-    installEvt: null
+  var ICON = {
+    ransom: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v2',
+    phish: 'M4 6h16v12H4zM4 7l8 6 8-6M17 15l3 3',
+    breach: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3M20 6v4M4 12v6c0 1.7 3.6 3 8 3M17 14l4 4M21 14l-4 4',
+    outage: 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01M3 3l18 18',
+    patch: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM12 8v5M12 16h.01',
+    router: 'M3 14h18v6H3zM7 17h.01M11 17h.01M8 11a6 6 0 0 1 8 0M5.5 8.5a10 10 0 0 1 13 0',
+    other: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v6M12 7.5h.01',
+    share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13',
+    ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    check: 'M4 12.5l5 5 11-11',
+    chev: 'M6 9l6 6 6-6',
+    tab0: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM3.5 9h17M3.5 15h17M12 3c-2.5 2.4-3.6 5.4-3.6 9s1.1 6.6 3.6 9M12 3c2.5 2.4 3.6 5.4 3.6 9s-1.1 6.6-3.6 9',
+    tab1: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+    tab2: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    tab3: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    tab4: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01'
   };
 
-  /* ---------- utilitários ---------- */
+  /* ================= Estado ================= */
+  function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+  function loadRaw(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+
+  var MAP = window.CA_MAP || { w: 1000, h: 436, c: {}, rest: '' };
+  var S = {
+    lang: load('ca-lang', /^pt/i.test(navigator.language || '') ? 'pt' : 'en'),
+    theme: loadRaw('ca-theme', 'system'),
+    tab: 0, mine: load('ca-mine', []), checks: load('ca-checks', []),
+    country: null, type: null, range: 0, recentN: 40,
+    vb: [0, 0, MAP.w, MAP.h],
+    data: null, status: 'loading', installEvt: null
+  };
+  if (['system', 'light', 'dark'].indexOf(S.theme) < 0) S.theme = 'system';
+
+  /* ================= Utilitários ================= */
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -111,38 +167,53 @@
       else if (k === 'class') n.className = v;
       else n.setAttribute(k, v === true ? '' : v);
     });
-    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function svgEl(tag, attrs, kids) {
+  function sv(tag, attrs, kids) {
     var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { n.appendChild(c); });
+    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
     return n;
   }
-  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
+  function icon(name) { return sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('path', { d: ICON[name] })]); }
   function t() { return T[S.lang]; }
-  function countryName(code) {
-    try { return new Intl.DisplayNames([S.lang === 'pt' ? 'pt-PT' : 'en-GB'], { type: 'region' }).of(code); } catch (e) { return code; }
-  }
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
+  function countryName(code) { try { return new Intl.DisplayNames([t().locale], { type: 'region' }).of(code); } catch (e) { return code; } }
   function ago(iso) {
     var d = new Date(iso); if (isNaN(d)) return '';
-    var s = (d.getTime() - Date.now()) / 1000;
-    var rtf; try { rtf = new Intl.RelativeTimeFormat(S.lang === 'pt' ? 'pt-PT' : 'en-GB', { numeric: 'auto' }); } catch (e) { return d.toLocaleDateString(); }
-    var a = Math.abs(s);
+    var s = (d.getTime() - Date.now()) / 1000, a = Math.abs(s), rtf;
+    try { rtf = new Intl.RelativeTimeFormat(t().locale, { numeric: 'auto' }); } catch (e) { return d.toLocaleDateString(); }
     if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
     if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
     return rtf.format(Math.round(s / 86400), 'day');
   }
   function titleOf(it) {
     var tt = it.title || {};
-    var txt = tt[S.lang] || tt[it.lang] || '';
-    return { text: txt, translated: !!tt[S.lang] && it.lang !== S.lang };
+    return { text: tt[S.lang] || tt[it.lang] || it.name || '', translated: !!tt[S.lang] && it.lang !== S.lang };
   }
-  function isMine(it) { return (it.svc || []).some(function (s) { return S.mine.indexOf(s) >= 0; }); }
+  function isMine(it) { return (it.svc || []).some(function (x) { return S.mine.indexOf(x) >= 0; }); }
   function mineFirst(list) { return list.filter(isMine).concat(list.filter(function (x) { return !isMine(x); })); }
+  function within(it, ms) { return Date.now() - new Date(it.date).getTime() <= ms; }
+  function prefersReduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function toast(msg) {
+    var n = document.getElementById('toast'); n.textContent = msg; n.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, 2200);
+  }
 
-  /* ---------- dados ---------- */
+  /* ================= Tema ================= */
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    var eff = S.theme === 'system' ? (mq && mq.matches ? 'dark' : 'light') : S.theme;
+    document.documentElement.dataset.theme = eff;
+    var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', '#0b1b36');
+  }
+  if (mq) {
+    var onMq = function () { if (S.theme === 'system') applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+
+  /* ================= Dados ================= */
   function fetchJson(url, ms) {
     var ctl = 'AbortController' in window ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
@@ -150,258 +221,458 @@
       .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   function valid(d) { return d && d.v === 1 && Array.isArray(d.news) && Array.isArray(d.alerts) && Array.isArray(d.breaches); }
-
   function loadData() {
     var url = (window.CYBERATLAS_DATA_URL || '').trim();
     var cached = load('ca-data', null);
     if (!url) {
-      return fetchJson('data.sample.json', 10000).then(function (d) { S.data = d; S.status = 'sample'; render(); })
-        .catch(function () { S.status = 'fail'; render(); });
+      return fetchJson('data.sample.json', 10000).then(function (d) { S.data = d; S.status = 'sample'; render(true); })
+        .catch(function () { S.status = 'fail'; render(true); });
     }
-    if (valid(cached)) { S.data = cached; S.status = 'cached'; render(); }
-    return fetchJson(url, 20000).then(function (d) {
+    if (valid(cached) && !S.data) { S.data = cached; S.status = 'cached'; render(true); }
+    return fetchJson(url, 25000).then(function (d) {
       if (!valid(d)) throw new Error('invalid');
-      S.data = d; S.status = 'live'; save('ca-data', d); render();
-    }).catch(function () {
-      if (!valid(cached)) S.status = 'fail';
-      else S.status = 'cached';
-      render();
-    });
+      S.data = d; S.status = 'live'; save('ca-data', d); render(true);
+    }).catch(function () { S.status = valid(S.data) ? 'cached' : 'fail'; render(true); });
   }
 
-  /* ---------- componentes ---------- */
-  function check() {
-    return svgEl('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-      [svgEl('path', { d: 'M3 8.5l3 3 7-7', fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })]);
-  }
+  /* ================= Peças comuns ================= */
+  function badge(type) { return el('span', { class: 'ico t-' + (TONE[type] || 'grey') }, [icon(ICON[type] ? type : 'other')]); }
   function todoBlock(type, extra) {
-    var list = (DO[type] || DO.other)[S.lang].slice();
-    if (extra) list.push(extra);
+    var list = (DO[type] || DO.other)[S.lang].slice(); if (extra) list.push(extra);
     return el('div', { class: 'todo' }, [el('strong', { text: t().todo })].concat(list.map(function (x) {
-      return el('div', { class: 'todo-item' }, [check(), el('span', { text: x })]);
+      return el('div', { class: 'todo-item' }, [icon('check'), el('span', { text: x })]);
     })));
   }
-  function metaRow(it, translated) {
+  function shareBtn(title, url) {
+    if (!url) return null;
+    return el('button', { type: 'button', class: 'lnk', on: { click: function () {
+      if (navigator.share) { navigator.share({ title: title, text: title + ' (CyberAtlas)', url: url }).catch(function () { /* cancelado */ }); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast(t().copied); });
+    } } }, [icon('share'), t().share]);
+  }
+  function footRow(it, translated, title) {
     var bits = [it.srcName, ago(it.date)];
     if (it.country && it.country.code) bits.push(countryName(it.country.code));
     if (translated) bits.push(t().autoTr);
-    var link = safeUrl(it.url);
-    return el('div', { class: 'meta' }, [
-      el('p', { class: 'muted', text: bits.filter(Boolean).join(' · ') }),
-      link ? el('a', { href: link, target: '_blank', rel: 'noopener noreferrer', text: t().read }) : null
+    var url = safeUrl(it.url);
+    return el('div', { class: 'foot' }, [
+      el('p', { class: 'meta', text: bits.filter(Boolean).join(' · ') }),
+      el('div', { class: 'links' }, [
+        url ? el('a', { class: 'lnk', href: url, target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().read]) : null,
+        shareBtn(title, url)
+      ])
     ]);
   }
   function itemCard(it) {
     var tl = titleOf(it);
-    var tags = [el('span', { class: 'tag ' + (TONE[it.type] || 'grey'), text: t().types[it.type] || t().types.other })];
-    if (it.exploited) tags.push(el('span', { class: 'tag red', text: t().exploited }));
-    if (isMine(it)) tags.push(el('span', { class: 'tag mine', text: t().affects }));
     return el('article', { class: 'card' }, [
-      el('div', { class: 'tags' }, tags),
+      el('div', { class: 'head' }, [
+        badge(it.type), el('span', { class: 'kind', text: t().types[it.type] || t().types.other }),
+        it.exploited ? el('span', { class: 'pill t-red', text: t().exploited }) : null,
+        isMine(it) ? el('span', { class: 'pill t-mine', text: t().affects }) : null
+      ]),
       el('h2', { text: tl.text }),
       todoBlock(it.type),
-      metaRow(it, tl.translated)
+      footRow(it, tl.translated, tl.text)
     ]);
   }
   function breachCard(b) {
-    var tags = [el('span', { class: 'tag blue', text: t().types.breach })];
-    if (isMine(b)) tags.push(el('span', { class: 'tag mine', text: t().affects }));
     var cls = (b.classes && (b.classes[S.lang] || b.classes.en)) || [];
     var info = [];
     if (b.count) info.push(t().people(b.count));
-    if (b.breachDate) info.push(t().breachDate + new Date(b.breachDate).toLocaleDateString(S.lang === 'pt' ? 'pt-PT' : 'en-GB'));
+    if (b.breachDate) info.push(t().breachDate + new Date(b.breachDate).toLocaleDateString(t().locale));
+    var title = b.name + (b.domain ? ' · ' + b.domain : '');
     return el('article', { class: 'card' }, [
-      el('div', { class: 'tags' }, tags),
-      el('h2', { text: b.name + (b.domain ? ' (' + b.domain + ')' : '') }),
+      el('div', { class: 'head' }, [badge('breach'), el('span', { class: 'kind', text: t().types.breach }), isMine(b) ? el('span', { class: 'pill t-mine', text: t().affects }) : null]),
+      el('h2', { text: title }),
       info.length ? el('p', { text: info.join(' · ') }) : null,
       cls.length ? el('p', { text: t().exposed + cls.slice(0, 8).join(', ') }) : null,
       todoBlock('breach', b.money ? MONEY[S.lang] : null),
-      metaRow(b, false)
+      footRow(b, false, title)
     ]);
   }
-  function chipsBlock() {
-    return el('section', { class: 'card', 'aria-labelledby': 'mine-q' }, [
-      el('h2', { id: 'mine-q', class: 'section-title', text: t().mineQ }),
-      el('div', { class: 'chips' }, CHIP_IDS.map(function (id) {
+  function mineBlock() {
+    var n = S.mine.length;
+    return el('details', { class: 'card', open: S.mineOpen ? true : null, on: { toggle: function (e) { S.mineOpen = e.target.open; } } }, [
+      el('summary', {}, [el('span', {}, [t().mine, el('span', { class: 'hint', style: 'display:block;font-weight:500;margin-top:2px', text: n ? t().mineSome(n) : t().mineNone })]), sv('svg', { class: 'chev', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('path', { d: ICON.chev })])]),
+      el('div', { class: 'wrap' }, CHIP_IDS.map(function (id) {
         var on = S.mine.indexOf(id) >= 0;
-        return el('button', {
-          type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', text: t().chips[id],
-          on: { click: function () {
-            S.mine = on ? S.mine.filter(function (x) { return x !== id; }) : S.mine.concat(id);
-            save('ca-mine', S.mine); render(true);
-          } }
-        });
+        return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', text: t().chips[id], on: { click: function () {
+          S.mine = on ? S.mine.filter(function (x) { return x !== id; }) : S.mine.concat(id); save('ca-mine', S.mine); S.mineOpen = true; render(true);
+        } } });
       })),
       el('p', { class: 'hint', text: t().mineHint })
     ]);
   }
-  function emptyBox() { return el('p', { class: 'empty', text: t().empty }); }
+  function typeFilter(list) {
+    var counts = {}; list.forEach(function (it) { counts[it.type] = (counts[it.type] || 0) + 1; });
+    var types = TYPE_ORDER.filter(function (k) { return counts[k]; });
+    if (types.length < 2) return null;
+    var mk = function (k, label, n) {
+      var on = S.type === k;
+      return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', on: { click: function () { S.type = on && k ? null : k; render(true); } } },
+        [label, n !== null ? el('span', { class: 'n', text: String(n) }) : null]);
+    };
+    return el('div', { class: 'row', role: 'group', 'aria-label': t().filterBy },
+      [mk(null, t().all, null)].concat(types.map(function (k) { return mk(k, t().types[k], counts[k]); })));
+  }
+  function listOf(main, list) {
+    if (!list.length) { main.appendChild(el('p', { class: 'empty', text: t().empty })); return; }
+    list.forEach(function (it) { main.appendChild(it.src === 'hibp' ? breachCard(it) : itemCard(it)); });
+  }
+  function downCard() {
+    return el('section', { class: 'card' }, [
+      el('div', { class: 'head' }, [badge('outage'), el('h3', { text: t().down })]),
+      el('p', { text: t().downText }),
+      el('div', { class: 'wrap' }, [
+        el('a', { class: 'btn', href: 'https://downdetector.pt/', target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().downPt]),
+        el('a', { class: 'btn', href: 'https://downdetector.com/', target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().downWorld])
+      ])
+    ]);
+  }
 
-  /* ---------- ecrãs ---------- */
-  function mapScreen(main) {
-    var news = S.data.news || [];
-    var groups = {};
-    news.forEach(function (it) {
-      if (!it.country || typeof it.country.lat !== 'number') return;
-      var g = groups[it.country.code] || (groups[it.country.code] = { code: it.country.code, lat: it.country.lat, lon: it.country.lon, n: 0, worst: 'blue' });
-      g.n++;
-      var p = PIN[it.type] || 'blue';
-      if (p === 'red' || (p === 'amber' && g.worst === 'blue')) g.worst = p;
+  /* ================= Mapa ================= */
+  function level(n, max) { if (!n) return 0; var r = n / Math.max(1, max); return r > 0.66 ? 4 : r > 0.33 ? 3 : r > 0.12 ? 2 : 1; }
+  function clampVb(v) {
+    var w = Math.min(MAP.w, Math.max(60, v[2])), h = w * MAP.h / MAP.w;
+    var x = Math.min(MAP.w - w, Math.max(0, v[0])), y = Math.min(MAP.h - h, Math.max(0, v[1]));
+    return [x, y, w, h];
+  }
+  function targetFor(code) {
+    var c = MAP.c[code]; if (!c) return [0, 0, MAP.w, MAP.h];
+    var bb = c.bb || [c.p[0] - 15, c.p[1] - 15, 30, 30];
+    var w = Math.max(bb[2] * 1.8, 110), h = w * MAP.h / MAP.w;
+    if (bb[3] * 1.8 > h) { h = bb[3] * 1.8; w = h * MAP.w / MAP.h; }
+    return clampVb([bb[0] + bb[2] / 2 - w / 2, bb[1] + bb[3] / 2 - h / 2, w, h]);
+  }
+  function animateTo(svg, target) {
+    var from = S.vb.slice(); target = clampVb(target);
+    var done = function () { S.vb = target; svg.setAttribute('viewBox', target.join(' ')); var m = svg.parentNode; if (m) m.classList.toggle('zoomed', target[2] < MAP.w - 1); };
+    if (prefersReduced()) { done(); return; }
+    var t0 = performance.now(), dur = 550;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      var v = from.map(function (a, i) { return a + (target[i] - a) * e; });
+      svg.setAttribute('viewBox', v.join(' ')); S.vb = v;
+      if (k < 1) requestAnimationFrame(step); else done();
+    })(t0);
+  }
+  function pickCountry(code) {
+    S.country = S.country === code ? null : code;
+    var prevVb = S.vb.slice();
+    render(true);
+    var svg = document.querySelector('.map svg');
+    if (svg) { S.vb = prevVb; svg.setAttribute('viewBox', prevVb.join(' ')); animateTo(svg, S.country ? targetFor(S.country) : [0, 0, MAP.w, MAP.h]); }
+  }
+  function mapCard(groups) {
+    var max = 0; Object.keys(groups).forEach(function (k) { max = Math.max(max, groups[k]); });
+    var svg = sv('svg', { viewBox: S.vb.join(' '), 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid meet' });
+    svg.appendChild(sv('path', { class: 'rest', d: MAP.rest }));
+    Object.keys(MAP.c).forEach(function (code) {
+      var c = MAP.c[code], n = groups[code] || 0, lv = level(n, max);
+      if (c.d) {
+        var p = sv('path', { class: 'c' + (lv ? ' l' + lv + ' hit' : '') + (S.country === code ? ' sel' : ''), d: c.d, 'data-code': n ? code : null });
+        if (n) p.appendChild(sv('title', {}, [document.createTextNode(t().pinLabel(countryName(code), n))]));
+        svg.appendChild(p);
+      } else if (n && c.p) {
+        svg.appendChild(sv('circle', { class: 'c dot l' + lv + ' hit' + (S.country === code ? ' sel' : ''), cx: c.p[0], cy: c.p[1], r: 5, 'data-code': code }));
+      }
     });
+    var map = el('div', { class: 'map' + (S.vb[2] < MAP.w - 1 ? ' zoomed' : '') }, [svg]);
+
+    // Toque para escolher; arrastar para deslocar quando aproximado
+    var drag = null;
+    svg.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, vb: S.vb.slice(), moved: false, id: e.pointerId }; });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag || S.vb[2] >= MAP.w - 1) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch (er) { /* ignorar */ } }
+      var sc = drag.vb[2] / svg.clientWidth;
+      S.vb = clampVb([drag.vb[0] - dx * sc, drag.vb[1] - dy * sc, drag.vb[2], drag.vb[3]]);
+      svg.setAttribute('viewBox', S.vb.join(' '));
+    });
+    svg.addEventListener('pointerup', function (e) {
+      var wasDrag = drag && drag.moved; drag = null;
+      if (wasDrag) return;
+      var code = e.target && e.target.getAttribute && e.target.getAttribute('data-code');
+      if (code) pickCountry(code);
+    });
+    svg.addEventListener('pointercancel', function () { drag = null; });
+
+    var zoomBy = function (f) {
+      var v = S.vb, w = v[2] * f, h = w * MAP.h / MAP.w;
+      animateTo(svg, [v[0] + v[2] / 2 - w / 2, v[1] + v[3] / 2 - h / 2, w, h]);
+    };
+    map.appendChild(el('div', { class: 'map-ctrl' }, [
+      el('button', { type: 'button', 'aria-label': t().zoomIn, text: '+', on: { click: function () { zoomBy(0.6); } } }),
+      el('button', { type: 'button', 'aria-label': t().zoomOut, text: '\u2212', on: { click: function () { zoomBy(1.7); } } }),
+      el('button', { type: 'button', class: 'world', text: t().world, on: { click: function () { if (S.country) pickCountry(S.country); else animateTo(svg, [0, 0, MAP.w, MAP.h]); } } })
+    ]));
+    var legend = el('div', { class: 'legend', 'aria-hidden': 'true' }, [
+      t().less, el('i', { style: 'background:var(--h1)' }), el('i', { style: 'background:var(--h2)' }), el('i', { style: 'background:var(--h3)' }), el('i', { style: 'background:var(--h4)' }), t().more
+    ]);
+    return el('section', { class: 'map-card' }, [map, legend]);
+  }
+
+  /* ================= Ecrãs ================= */
+  function screenMap(main) {
+    var d = S.data, news = d.news || [];
+    var exploited = (d.alerts || []).filter(function (a) { return a.exploited && within(a, 7 * 864e5); }).length;
+    var breaches7 = (d.breaches || []).filter(function (b) { return within(b, 7 * 864e5); }).length;
+    var day = news.filter(function (n) { return within(n, 864e5); }).length;
+    main.appendChild(el('div', { class: 'stats' }, [
+      el('div', { class: 'stat red' }, [el('b', { text: String(day) }), el('span', { text: t().stats[0] })]),
+      el('div', { class: 'stat amber' }, [el('b', { text: String(exploited) }), el('span', { text: t().stats[1] })]),
+      el('div', { class: 'stat blue' }, [el('b', { text: String(breaches7) }), el('span', { text: t().stats[2] })])
+    ]));
+
+    var groups = {}; news.forEach(function (it) { if (it.country && it.country.code) groups[it.country.code] = (groups[it.country.code] || 0) + 1; });
+    main.appendChild(mapCard(groups));
     var noPlace = news.filter(function (it) { return !it.country; }).length;
-
-    var map = el('div', { class: 'map' });
-    var svg = svgEl('svg', { viewBox: '0 0 358 144', 'aria-hidden': 'true', preserveAspectRatio: 'none' }, [svgEl('path', { d: window.CA_LAND || '' })]);
-    map.appendChild(svg);
-    Object.keys(groups).forEach(function (k) {
-      var g = groups[k];
-      var x = ((g.lon + 180) / 360) * 100;
-      var y = (((85 - g.lat) / 360) * 358 / 144) * 100;
-      var size = Math.min(26, 12 + g.n * 3);
-      var on = S.country === g.code;
-      var b = el('button', {
-        type: 'button', class: 'pin', style: 'left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%',
-        'aria-pressed': on ? 'true' : 'false', 'aria-label': t().pinLabel(countryName(g.code), g.n),
-        on: { click: function () { S.country = on ? null : g.code; render(true); } }
-      }, [el('span', { style: 'width:' + size + 'px;height:' + size + 'px;background:var(--pin-' + g.worst + ')' })]);
-      map.appendChild(b);
-    });
-    main.appendChild(map);
     main.appendChild(el('p', { class: 'hint', text: t().mapHint + (noPlace ? ' ' + t().noPlace(noPlace) : '') }));
-    var ranked = Object.keys(groups).map(function (k) { return groups[k]; })
-      .sort(function (a, b) { return b.n - a.n || countryName(a.code).localeCompare(countryName(b.code)); }).slice(0, 15);
+
+    var ranked = Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a] || countryName(a).localeCompare(countryName(b)); });
     if (ranked.length) {
-      main.appendChild(el('div', { class: 'chips', role: 'group', 'aria-label': t().countries }, ranked.map(function (g) {
-        var on = S.country === g.code;
-        return el('button', {
-          type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', text: countryName(g.code) + ' (' + g.n + ')',
-          on: { click: function () { S.country = on ? null : g.code; render(true); } }
-        });
+      main.appendChild(el('div', { class: 'row', role: 'group', 'aria-label': t().countries }, ranked.map(function (code) {
+        var on = S.country === code;
+        return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', on: { click: function () { pickCountry(code); } } },
+          [countryName(code), el('span', { class: 'n', text: String(groups[code]) })]);
       })));
     }
-    if (S.country) {
-      main.appendChild(el('p', { class: 'section-title', text: t().onlyCountry(countryName(S.country)) }));
-      main.appendChild(el('button', { type: 'button', class: 'row-btn', text: t().showAll, on: { click: function () { S.country = null; render(true); } } }));
-    }
-    main.appendChild(chipsBlock());
-    var list = S.country ? news.filter(function (it) { return it.country && it.country.code === S.country; }) : mineFirst(news);
-    if (!list.length) main.appendChild(emptyBox());
-    list.forEach(function (it) { main.appendChild(itemCard(it)); });
+    var base = S.country ? news.filter(function (it) { return it.country && it.country.code === S.country; }) : news;
+    if (S.country) main.appendChild(el('h2', { class: 'screen-title', style: 'font-size:19px', text: t().inCountry(countryName(S.country), base.length) }));
+    main.appendChild(mineBlock());
+    var tf = typeFilter(base); if (tf) main.appendChild(tf);
+    listOf(main, mineFirst(base.filter(function (it) { return !S.type || it.type === S.type; })));
   }
 
-  function alertsScreen(main) {
-    main.appendChild(chipsBlock());
-    var list = mineFirst(S.data.alerts || []);
-    if (!list.length) main.appendChild(emptyBox());
-    list.forEach(function (it) { main.appendChild(itemCard(it)); });
+  function screenAlerts(main) {
+    var list = S.data.alerts || [];
+    main.appendChild(mineBlock());
+    var tf = typeFilter(list); if (tf) main.appendChild(tf);
+    listOf(main, mineFirst(list.filter(function (it) { return !S.type || it.type === S.type; })));
+    main.appendChild(downCard());
   }
 
-  function breachesScreen(main) {
-    main.appendChild(el('a', { class: 'primary', href: 'https://haveibeenpwned.com/', target: '_blank', rel: 'noopener noreferrer', text: t().checkEmail }));
+  function screenBreaches(main) {
+    main.appendChild(el('a', { class: 'btn primary', href: 'https://haveibeenpwned.com/', target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().checkEmail]));
     main.appendChild(el('p', { class: 'hint', text: t().hibpNote }));
-    var list = S.data.breaches || [];
-    if (!list.length) main.appendChild(emptyBox());
-    list.forEach(function (b) { main.appendChild(breachCard(b)); });
-    main.appendChild(el('p', { class: 'foot', text: t().hibpCredit }));
+    listOf(main, S.data.breaches || []);
+    main.appendChild(el('p', { class: 'fine', text: t().hibpCredit }));
   }
 
-  function helpScreen(main) {
-    main.appendChild(el('article', { class: 'card' }, [
-      el('h2', { text: t().subs[3] }),
-      el('ol', { class: 'steps' }, t().helpSteps.map(function (s) {
-        return el('li', {}, [el('strong', { text: s[0] + '. ' }), s[1]]);
+  function dayKey(d) { return d.toISOString().slice(0, 10); }
+  function buckets(range) {
+    var h = (S.data && S.data.history) || {}, out = [], now = new Date(), i, k;
+    var add = function (label, keys) {
+      var b = { label: label, total: 0, g: { ransom: 0, phish: 0, breach: 0, flaw: 0, other: 0 }, n: 0, a: 0, bb: 0 };
+      keys.forEach(function (key) {
+        var d = h[key]; if (!d) return;
+        b.n += d.n || 0; b.a += d.a || 0; b.bb += d.b || 0;
+        Object.keys(d.t || {}).forEach(function (tp) { var g = GROUP[tp] || 'other'; b.g[g] += d.t[tp]; b.total += d.t[tp]; });
+      });
+      out.push(b);
+    };
+    if (range === 0 || range === 1) {
+      var days = range === 0 ? 30 : 91, step = range === 0 ? 1 : 7;
+      for (i = days - step; i >= 0; i -= step) {
+        var keys = [];
+        for (k = 0; k < step; k++) { var dd = new Date(now.getTime() - (i + k) * 864e5); keys.push(dayKey(dd)); }
+        var first = new Date(now.getTime() - (i + step - 1) * 864e5);
+        add(first.toLocaleDateString(t().locale, { day: 'numeric', month: 'short' }), keys);
+      }
+    } else {
+      for (i = 11; i >= 0; i--) {
+        var m = new Date(now.getFullYear(), now.getMonth() - i, 1), mk = [];
+        var end = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+        for (var x = new Date(m); x < end; x = new Date(x.getTime() + 864e5)) mk.push(dayKey(x));
+        add(m.toLocaleDateString(t().locale, { month: 'short' }), mk);
+      }
+    }
+    return out;
+  }
+  function chart(bs) {
+    var W = 360, H = 190, pl = 34, pb = 20, pt = 8, max = 1;
+    bs.forEach(function (b) { max = Math.max(max, b.total); });
+    var nice = Math.ceil(max / 5) * 5 || 5;
+    var bw = (W - pl) / bs.length, gap = Math.min(6, bw * 0.25);
+    var g = sv('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+    [0, 0.5, 1].forEach(function (f) {
+      var y = pt + (H - pb - pt) * (1 - f);
+      g.appendChild(sv('line', { class: 'grid', x1: pl, x2: W, y1: y, y2: y }));
+      g.appendChild(sv('text', { class: 'ax', x: pl - 6, y: y + 4, 'text-anchor': 'end' }, [document.createTextNode(String(Math.round(nice * f)))]));
+    });
+    var css = getComputedStyle(document.documentElement);
+    bs.forEach(function (b, i) {
+      var x = pl + i * bw + gap / 2, y = H - pb;
+      GROUP_ORDER.forEach(function (gk) {
+        var v = b.g[gk]; if (!v) return;
+        var hgt = (H - pb - pt) * v / nice;
+        y -= hgt;
+        var r = sv('rect', { x: x.toFixed(1), y: y.toFixed(1), width: Math.max(1, bw - gap).toFixed(1), height: hgt.toFixed(1), rx: 2, fill: css.getPropertyValue(GROUP_COLOR[gk]).trim() || '#888' });
+        r.appendChild(sv('title', {}, [document.createTextNode(b.label + ' · ' + t().groups[gk] + ': ' + v)]));
+        g.appendChild(r);
+      });
+      var every = Math.ceil(bs.length / 4);
+      if (i % every === 0) g.appendChild(sv('text', { class: 'ax', x: (x + (bw - gap) / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle' }, [document.createTextNode(b.label)]));
+    });
+    return g;
+  }
+  function screenHistory(main) {
+    main.appendChild(el('div', { class: 'seg', role: 'group', 'aria-label': t().titles[3] }, t().ranges.map(function (r, i) {
+      return el('button', { type: 'button', 'aria-pressed': S.range === i ? 'true' : 'false', text: r, on: { click: function () { S.range = i; render(true); } } });
+    })));
+    var bs = buckets(S.range), tot = { n: 0, a: 0, b: 0, all: 0 }, cc = {};
+    bs.forEach(function (b) { tot.n += b.n; tot.a += b.a; tot.b += b.bb; tot.all += b.total; });
+    var h = (S.data && S.data.history) || {}, days = S.range === 0 ? 30 : S.range === 1 ? 91 : 366;
+    for (var i = 0; i < days; i++) {
+      var d = h[dayKey(new Date(Date.now() - i * 864e5))];
+      if (d && d.c) Object.keys(d.c).forEach(function (k) { cc[k] = (cc[k] || 0) + d.c[k]; });
+    }
+    main.appendChild(el('div', { class: 'stats' }, [
+      el('div', { class: 'stat red' }, [el('b', { text: String(tot.n) }), el('span', { text: t().totals[0] })]),
+      el('div', { class: 'stat amber' }, [el('b', { text: String(tot.a) }), el('span', { text: t().totals[1] })]),
+      el('div', { class: 'stat blue' }, [el('b', { text: String(tot.b) }), el('span', { text: t().totals[2] })])
+    ]));
+    var c = chart(bs); c.setAttribute('aria-label', t().chartLabel(tot.all, t().ranges[S.range]));
+    var legend = el('div', { class: 'legend', style: 'flex-wrap:wrap;gap:12px' }, GROUP_ORDER.map(function (gk) {
+      return el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('i', { style: 'background:var(' + GROUP_COLOR[gk] + ')' }), t().groups[gk]]);
+    }));
+    main.appendChild(el('section', { class: 'card' }, [c, legend, Object.keys(h).length < 5 ? el('p', { class: 'hint', text: t().historyStart }) : null]));
+
+    var top = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; }).slice(0, 6);
+    if (top.length) {
+      var mx = cc[top[0]];
+      main.appendChild(el('section', { class: 'card' }, [el('h2', { text: t().topCountries }), el('div', { class: 'bars' }, top.map(function (k) {
+        return el('button', { type: 'button', class: 'bar-row', on: { click: function () { S.tab = 0; S.country = null; S.type = null; render(); setTimeout(function () { pickCountry(k); }, 30); } } }, [
+          el('span', { text: countryName(k) }), el('span', { class: 'track' }, [el('span', { class: 'fill', style: 'display:block;width:' + Math.max(4, 100 * cc[k] / mx).toFixed(0) + '%' })]), el('b', { text: String(cc[k]) })
+        ]);
+      }))]));
+    }
+
+    var all = (S.data.news || []).concat(S.data.alerts || [], S.data.breaches || []).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var sec = el('section', { class: 'card' }, [el('h2', { text: t().recent })]);
+    var lastDay = null, today = dayKey(new Date()), yest = dayKey(new Date(Date.now() - 864e5));
+    all.slice(0, S.recentN).forEach(function (it) {
+      var dk = String(it.date).slice(0, 10);
+      if (dk !== lastDay) {
+        lastDay = dk;
+        sec.appendChild(el('p', { class: 'day', text: dk === today ? t().today : dk === yest ? t().yesterday : new Date(dk + 'T12:00:00').toLocaleDateString(t().locale, { day: 'numeric', month: 'long' }) }));
+      }
+      var tl = titleOf(it), url = safeUrl(it.url);
+      var type = it.src === 'hibp' ? 'breach' : it.type;
+      sec.appendChild(el('div', { class: 'line-item' }, [badge(type), el('div', { class: 'txt' }, [
+        url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: tl.text }) : el('span', { text: tl.text }),
+        el('p', { class: 'meta', text: [t().types[type] || '', it.srcName, it.country && it.country.code ? countryName(it.country.code) : ''].filter(Boolean).join(' · ') })
+      ])]));
+    });
+    if (all.length > S.recentN) sec.appendChild(el('button', { type: 'button', class: 'btn', text: t().showMore, on: { click: function () { S.recentN += 40; render(true); } } }));
+    if (!all.length) sec.appendChild(el('p', { class: 'empty', text: t().empty }));
+    main.appendChild(sec);
+  }
+
+  function screenHelp(main) {
+    var L = t(), done = S.checks.filter(function (i) { return i < L.checks.length; }).length;
+    main.appendChild(el('section', { class: 'card' }, [
+      el('h2', { text: L.checkTitle }),
+      el('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(L.checks.length), 'aria-valuenow': String(done), 'aria-label': L.checkDone(done, L.checks.length) },
+        [el('i', { style: 'width:' + (100 * done / L.checks.length).toFixed(0) + '%' })]),
+      el('p', { class: 'hint', text: L.checkDone(done, L.checks.length) }),
+      el('div', {}, L.checks.map(function (txt, i) {
+        var on = S.checks.indexOf(i) >= 0, id = 'chk' + i;
+        return el('label', { class: 'check', for: id }, [
+          el('input', { type: 'checkbox', id: id, checked: on ? true : null, on: { change: function () {
+            S.checks = on ? S.checks.filter(function (x) { return x !== i; }) : S.checks.concat(i); save('ca-checks', S.checks); render(true);
+          } } }),
+          el('span', { text: txt })
+        ]);
       }))
     ]));
-    main.appendChild(el('article', { class: 'card' }, [
-      el('h2', { text: t().scamsTitle }),
-      el('ul', { class: 'steps' }, t().scams.map(function (s) { return el('li', { text: s }); }))
-    ]));
+    main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.helpTitle }), el('ol', { class: 'steps' }, L.helpSteps.map(function (s) {
+      return el('li', {}, [el('strong', { text: s[0] + '. ' }), s[1]]);
+    }))]));
+    main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.scamsTitle }), el('ul', { class: 'steps' }, L.scams.map(function (s) { return el('li', { text: s }); }))]));
+    main.appendChild(downCard());
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     if (!standalone) {
-      main.appendChild(el('article', { class: 'card' }, [
-        el('h2', { text: t().installTitle }),
-        S.installEvt ? el('button', { type: 'button', class: 'primary', text: t().installBtn, on: { click: function () {
+      main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.installTitle }),
+        S.installEvt ? el('button', { type: 'button', class: 'btn primary', text: L.installBtn, on: { click: function () {
           var e = S.installEvt; S.installEvt = null; e.prompt(); e.userChoice.then(function () { render(true); });
-        } } }) : el('p', { text: ios ? t().installIos : t().installOther })
-      ]));
+        } } }) : el('p', { text: ios ? L.installIos : L.installOther })]));
     }
     var names = (S.data && S.data.sources ? S.data.sources : []).map(function (s) { return s.name; }).join(', ');
-    main.appendChild(el('article', { class: 'card' }, [
-      el('h2', { text: t().aboutTitle }),
-      el('p', { text: t().about }),
-      names ? el('p', { class: 'muted', text: t().sourcesLabel + names + '.' }) : null,
-      el('p', { class: 'muted', text: t().hibpCredit })
-    ]));
+    main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.aboutTitle }), el('p', { text: L.about }),
+      names ? el('p', { class: 'fine', text: L.sourcesLabel + names + '.' }) : null, el('p', { class: 'fine', text: L.hibpCredit })]));
   }
 
-  /* ---------- render ---------- */
+  /* ================= Definições ================= */
+  function openSettings() {
+    var dlg = document.getElementById('settings'), L = t();
+    dlg.textContent = '';
+    var themeKeys = ['system', 'light', 'dark'];
+    dlg.appendChild(el('div', { class: 'sheet-in' }, [
+      el('div', { class: 'sheet-head' }, [el('h2', { id: 'settings-title', text: L.settings }),
+        el('button', { type: 'button', class: 'close', 'aria-label': L.close, text: '\u00D7', on: { click: function () { dlg.close(); } } })]),
+      el('p', { class: 'lbl', id: 'lbl-theme', text: L.theme }),
+      el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-theme' }, themeKeys.map(function (k, i) {
+        return el('button', { type: 'button', 'aria-pressed': S.theme === k ? 'true' : 'false', text: L.themes[i], on: { click: function () {
+          S.theme = k; try { localStorage.setItem('ca-theme', k); } catch (e) { /* ignorar */ } applyTheme(); render(true); openSettings();
+        } } });
+      })),
+      el('p', { class: 'lbl', id: 'lbl-lang', text: L.language }),
+      el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-lang' }, [['pt', 'Português'], ['en', 'English']].map(function (o) {
+        return el('button', { type: 'button', lang: o[0], 'aria-pressed': S.lang === o[0] ? 'true' : 'false', text: o[1], on: { click: function () {
+          S.lang = o[0]; save('ca-lang', S.lang); render(true); openSettings();
+        } } });
+      }))
+    ]));
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  }
+
+  /* ================= Render ================= */
   function banner() {
-    var b = document.getElementById('banner');
-    var msg = null;
-    if (S.status === 'sample') msg = t().sample;
-    else if (S.status === 'fail') msg = t().loadFail;
-    else if (S.status === 'cached' && !navigator.onLine) msg = t().offline;
-    else if (S.data && S.data.updatedAt && Date.now() - new Date(S.data.updatedAt).getTime() > 6 * 3600 * 1000) msg = t().stale;
+    var b = document.getElementById('banner'), L = t(), msg = null;
+    if (S.status === 'sample') msg = L.sample;
+    else if (S.status === 'fail') msg = L.loadFail;
+    else if (S.status === 'cached' && !navigator.onLine) msg = L.offline;
+    else if (S.data && S.data.updatedAt && Date.now() - new Date(S.data.updatedAt).getTime() > 6 * 3600 * 1000) msg = L.stale;
     b.hidden = !msg; b.textContent = msg || '';
   }
-
   function render(keepScroll) {
     var L = t();
-    document.documentElement.lang = S.lang === 'pt' ? 'pt-PT' : 'en';
+    document.documentElement.lang = L.locale;
     document.querySelector('.skip').textContent = L.skip;
-    document.getElementById('title').textContent = L.tabs[S.tab];
-    var sub = L.subs[S.tab];
-    if (S.data && S.data.updatedAt && S.tab < 3) sub += ' · ' + L.updated + ' ' + ago(S.data.updatedAt);
-    document.getElementById('subtitle').textContent = sub;
-
-    var bt = document.getElementById('btn-theme');
-    bt.textContent = S.theme === 'dark' ? L.themeToLight : L.themeToDark;
-    bt.setAttribute('aria-label', S.theme === 'dark' ? L.themeLabelLight : L.themeLabelDark);
-    var bl = document.getElementById('btn-lang');
-    bl.textContent = L.langBtn; bl.setAttribute('aria-label', L.langLabel);
-
-    var nav = document.getElementById('tabs');
-    nav.textContent = '';
+    document.getElementById('btn-settings').setAttribute('aria-label', L.settings);
+    document.getElementById('updated').textContent = S.data && S.data.updatedAt ? L.updated(ago(S.data.updatedAt)) : '';
+    var nav = document.getElementById('tabs'); nav.textContent = ''; nav.setAttribute('aria-label', S.lang === 'pt' ? 'Secções' : 'Sections');
     L.tabs.forEach(function (name, i) {
-      nav.appendChild(el('button', {
-        type: 'button', class: 'tab', text: name, 'aria-current': i === S.tab ? 'page' : null,
-        on: { click: function () { S.tab = i; S.country = null; render(); document.getElementById('main').focus({ preventScroll: true }); } }
-      }));
+      nav.appendChild(el('button', { type: 'button', class: 'tab', 'aria-current': i === S.tab ? 'page' : null, on: { click: function () {
+        if (S.tab === i) return; S.tab = i; S.type = null; S.recentN = 40; render(); document.getElementById('main').focus({ preventScroll: true });
+      } } }, [icon('tab' + i), name]));
     });
-
     banner();
-    var main = document.getElementById('main');
-    var top = main.scrollTop;
+    var main = document.getElementById('main'), top = main.scrollTop;
     main.textContent = '';
-    if (!S.data) {
-      main.appendChild(el('p', { class: 'empty', text: S.status === 'fail' ? L.loadFail : '…' }));
-    } else {
-      [mapScreen, alertsScreen, breachesScreen, helpScreen][S.tab](main);
-    }
+    main.appendChild(el('h1', { class: 'screen-title', text: L.titles[S.tab] }));
+    if (L.subs[S.tab]) main.appendChild(el('p', { class: 'screen-sub', text: L.subs[S.tab] }));
+    if (!S.data) main.appendChild(el('p', { class: 'empty', text: S.status === 'fail' ? L.loadFail : '\u2026' }));
+    else [screenMap, screenAlerts, screenBreaches, screenHistory, screenHelp][S.tab](main);
     main.scrollTop = keepScroll ? top : 0;
   }
 
-  /* ---------- arranque ---------- */
-  document.getElementById('btn-theme').addEventListener('click', function () {
-    S.theme = S.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = S.theme;
-    try { localStorage.setItem('ca-theme', S.theme); } catch (e) { /* ignorar */ }
-    render(true);
-  });
-  document.getElementById('btn-lang').addEventListener('click', function () {
-    S.lang = S.lang === 'pt' ? 'en' : 'pt'; save('ca-lang', S.lang); render(true);
-  });
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEvt = e; if (S.tab === 3) render(true); });
+  /* ================= Arranque ================= */
+  applyTheme();
+  document.getElementById('btn-settings').addEventListener('click', openSettings);
+  document.getElementById('settings').addEventListener('click', function (e) { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEvt = e; if (S.tab === 4) render(true); });
   window.addEventListener('online', function () { loadData(); });
   window.addEventListener('offline', function () { banner(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.data && S.data.updatedAt && Date.now() - new Date(S.data.updatedAt).getTime() > 30 * 60 * 1000) loadData();
   });
-
   render();
   loadData();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* a app funciona sem modo offline */ });
-  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* funciona sem modo offline */ });
 })();

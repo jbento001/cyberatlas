@@ -1,5 +1,5 @@
 /* CyberAtlas — modo offline. Guarda a app; os dados são guardados pela própria app. */
-var VERSION = 'ca-v1';
+var VERSION = 'ca-v2';
 var SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'map-data.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
