@@ -235,7 +235,8 @@
     tab: 0, mine: load('ca-mine', []), checks: load('ca-checks', []), push: load('ca-push', null), pushMode: load('ca-push-mode', 'urgent'),
     country: null, type: null, range: 0, recentN: 40,
     vb: [0, 0, MAP.w, MAP.h],
-    data: null, status: 'loading', installEvt: null
+    data: null, status: 'loading', installEvt: null,
+    newIds: {}, replay: null
   };
   if (['system', 'light', 'dark'].indexOf(S.theme) < 0) S.theme = 'system';
   if (!T[S.lang]) S.lang = 'en';
@@ -322,6 +323,7 @@
       : fetchJson(url, 25000);
     return get.then(function (d) {
       if (!valid(d)) throw new Error('invalid');
+      markNew(S.data, d);
       S.data = d; S.status = 'live'; save('ca-data', d); render(true);
     }).catch(function () { S.status = valid(S.data) ? 'cached' : 'fail'; render(true); });
   }
@@ -355,10 +357,11 @@
     ]);
   }
   function itemCard(it) {
-    var tl = titleOf(it);
-    return el('article', { class: 'card' }, [
+    var tl = titleOf(it), nw = isNew(it);
+    return el('article', { class: 'card' + (nw ? ' is-new' : '') }, [
       el('div', { class: 'head' }, [
         badge(it.type), el('span', { class: 'kind', text: t().types[it.type] || t().types.other }),
+        nw ? el('span', { class: 'pill t-new', text: DY[S.lang].newBadge }) : null,
         it.exploited ? el('span', { class: 'pill t-red', text: t().exploited }) : null,
         isMine(it) ? el('span', { class: 'pill t-mine', text: t().affects }) : null
       ]),
@@ -373,8 +376,8 @@
     if (b.count) info.push(t().people(b.count));
     if (b.breachDate) info.push(t().breachDate + new Date(b.breachDate).toLocaleDateString(t().locale));
     var title = b.name + (b.domain ? ' · ' + b.domain : '');
-    return el('article', { class: 'card' }, [
-      el('div', { class: 'head' }, [badge('breach'), el('span', { class: 'kind', text: t().types.breach }), isMine(b) ? el('span', { class: 'pill t-mine', text: t().affects }) : null]),
+    return el('article', { class: 'card' + (isNew(b) ? ' is-new' : '') }, [
+      el('div', { class: 'head' }, [badge('breach'), el('span', { class: 'kind', text: t().types.breach }), isNew(b) ? el('span', { class: 'pill t-new', text: DY[S.lang].newBadge }) : null, isMine(b) ? el('span', { class: 'pill t-mine', text: t().affects }) : null]),
       el('h2', { text: title }),
       info.length ? el('p', { text: info.join(' · ') }) : null,
       cls.length ? el('p', { text: t().exposed + cls.slice(0, 8).join(', ') }) : null,
@@ -460,23 +463,24 @@
   }
   function mapCard(groups) {
     var max = 0; Object.keys(groups).forEach(function (k) { max = Math.max(max, groups[k]); });
+    var live = {}; ((S.data && S.data.news) || []).forEach(function (it) { if (it.country && it.country.code && within(it, 36e5)) live[it.country.code] = 1; });
     var svg = sv('svg', { viewBox: S.vb.join(' '), 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid meet' });
     svg.appendChild(sv('path', { class: 'rest', d: MAP.rest }));
     Object.keys(MAP.c).forEach(function (code) {
       var c = MAP.c[code], n = groups[code] || 0, lv = level(n, max);
       if (c.d) {
-        var p = sv('path', { class: 'c' + (lv ? ' l' + lv + ' hit' : '') + (S.country === code ? ' sel' : ''), d: c.d, 'data-code': n ? code : null });
+        var p = sv('path', { class: 'c' + (lv ? ' l' + lv + ' hit' : '') + (S.country === code ? ' sel' : '') + (live[code] ? ' live' : ''), d: c.d, 'data-code': n ? code : null, 'data-k': code });
         if (n) p.appendChild(sv('title', {}, [document.createTextNode(t().pinLabel(countryName(code), n))]));
         svg.appendChild(p);
       } else if (n && c.p) {
-        svg.appendChild(sv('circle', { class: 'c dot l' + lv + ' hit' + (S.country === code ? ' sel' : ''), cx: c.p[0], cy: c.p[1], r: 5, 'data-code': code }));
+        svg.appendChild(sv('circle', { class: 'c dot l' + lv + ' hit' + (S.country === code ? ' sel' : '') + (live[code] ? ' live' : ''), cx: c.p[0], cy: c.p[1], r: 5, 'data-code': code }));
       }
     });
     var map = el('div', { class: 'map' + (S.vb[2] < MAP.w - 1 ? ' zoomed' : '') }, [svg]);
 
     // Toque para escolher; arrastar para deslocar quando aproximado
     var drag = null;
-    svg.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, vb: S.vb.slice(), moved: false, id: e.pointerId }; });
+    svg.addEventListener('pointerdown', function (e) { if (S.replay) stopReplay(); drag = { x: e.clientX, y: e.clientY, vb: S.vb.slice(), moved: false, id: e.pointerId }; });
     svg.addEventListener('pointermove', function (e) {
       if (!drag || S.vb[2] >= MAP.w - 1) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -503,8 +507,12 @@
       el('button', { type: 'button', 'aria-label': t().zoomOut, text: '\u2212', on: { click: function () { zoomBy(1.7); } } }),
       el('button', { type: 'button', class: 'world', text: t().world, on: { click: function () { if (S.country) pickCountry(S.country); else animateTo(svg, [0, 0, MAP.w, MAP.h]); } } })
     ]));
-    var legend = el('div', { class: 'legend', 'aria-hidden': 'true' }, [
-      t().less, el('i', { style: 'background:var(--h1)' }), el('i', { style: 'background:var(--h2)' }), el('i', { style: 'background:var(--h3)' }), el('i', { style: 'background:var(--h4)' }), t().more
+    var legend = el('div', { class: 'legend' }, [
+      el('span', { class: 'leg', 'aria-hidden': 'true' }, [t().less, el('i', { style: 'background:var(--h1)' }), el('i', { style: 'background:var(--h2)' }), el('i', { style: 'background:var(--h3)' }), el('i', { style: 'background:var(--h4)' }), t().more]),
+      Object.keys(live).length ? el('span', { class: 'live-note' }, [el('b', { class: 'live-dot', 'aria-hidden': 'true' }), DY[S.lang].liveNote]) : null,
+      el('span', { class: 'sp' }),
+      histDays().length >= 3 ? el('button', { type: 'button', class: 'replay-btn', 'aria-pressed': S.replay ? 'true' : 'false', on: { click: function () { if (S.replay) stopReplay(); else startReplay(svg, map); } } },
+        [el('span', { 'aria-hidden': 'true', text: '\u25B6 ' }), DY[S.lang].replay(Math.min(30, histDays().length))]) : null
     ]);
     return el('section', { class: 'map-card' }, [map, legend]);
   }
@@ -518,9 +526,9 @@
     var colL = el('div', { class: 'col-l' }), colR = el('div', { class: 'col-r' });
     main.appendChild(el('div', { class: 'split' }, [colL, colR]));
     colL.appendChild(el('div', { class: 'stats' }, [
-      el('div', { class: 'stat red' }, [el('b', { text: String(day) }), el('span', { text: t().stats[0] })]),
+      el('div', { class: 'stat red' }, [el('b', { text: String(day) }), el('span', { text: t().stats[0] }), trendBlock('n')]),
       el('div', { class: 'stat amber' }, [el('b', { text: String(exploited) }), el('span', { text: t().stats[1] })]),
-      el('div', { class: 'stat blue' }, [el('b', { text: String(breaches7) }), el('span', { text: t().stats[2] })])
+      el('div', { class: 'stat blue' }, [el('b', { text: String(breaches7) }), el('span', { text: t().stats[2] }), trendBlock('b')])
     ]));
 
     var groups = {}; news.forEach(function (it) { if (it.country && it.country.code) groups[it.country.code] = (groups[it.country.code] || 0) + 1; });
@@ -538,6 +546,7 @@
     }
     var base = S.country ? news.filter(function (it) { return it.country && it.country.code === S.country; }) : news;
     if (S.country) colR.appendChild(el('h2', { class: 'screen-title', style: 'font-size:19px', text: t().inCountry(countryName(S.country), base.length) }));
+    if (!S.country) { var hl = highlights(news); if (hl) colR.appendChild(hl); }
     colR.appendChild(mineBlock());
     var tf = typeFilter(base); if (tf) colR.appendChild(tf);
     listOf(colR, applyFilters(base));
@@ -829,7 +838,7 @@
     var nav = document.getElementById('tabs'); nav.textContent = ''; nav.setAttribute('aria-label', { pt: 'Secções', en: 'Sections', fr: 'Sections' }[S.lang]);
     L.tabs.forEach(function (name, i) {
       nav.appendChild(el('button', { type: 'button', class: 'tab', 'aria-current': i === S.tab ? 'page' : null, on: { click: function () {
-        if (S.tab === i) return; S.tab = i; S.type = null; S.onlyMine = false; S.recentN = 40; render(); document.getElementById('main').focus({ preventScroll: true });
+        if (S.tab === i) return; if (S.replay) { clearTimeout(S.replay); S.replay = null; } S.tab = i; S.type = null; S.onlyMine = false; S.recentN = 40; render(); document.getElementById('main').focus({ preventScroll: true });
       } } }, [icon('tab' + i), name]));
     });
     banner();
@@ -838,10 +847,154 @@
     main.setAttribute('data-tab', String(S.tab));
     main.appendChild(el('h1', { class: 'screen-title', text: L.titles[S.tab] }));
     if (L.subs[S.tab]) main.appendChild(el('p', { class: 'screen-sub', text: L.subs[S.tab] }));
+    var nNew = Object.keys(S.newIds).length;
+    if (nNew && S.data) main.appendChild(el('button', { type: 'button', class: 'new-pill', on: { click: function () { S.newIds = {}; render(); } } },
+      [el('b', { class: 'live-dot', 'aria-hidden': 'true' }), DY[S.lang].newPill(nNew)]));
     if (!S.data) main.appendChild(el('p', { class: 'empty', text: S.status === 'fail' ? L.loadFail : '\u2026' }));
     else [screenMap, screenAlerts, screenBreaches, screenHistory, screenHelp][S.tab](main);
     main.scrollTop = keepScroll ? top : 0;
   }
+
+  /* ================= Dinâmico: novidades, tendências, destaques e replay ================= */
+  var DY = {
+    pt: { newBadge: 'Novo', newPill: function (n) { return n === 1 ? '1 novidade desde a última visualização' : n + ' novidades desde a última visualização'; },
+      liveNote: 'A pulsar: última hora', replay: function (n) { return 'Replay ' + n + ' dias'; }, stop: 'Parar',
+      week: function (p) { return (p > 0 ? '\u2191 ' : p < 0 ? '\u2193 ' : '= ') + Math.abs(p) + '% vs. semana anterior'; },
+      hlTitle: 'Destaques', topCountry: function (c, n) { return 'País mais atingido esta semana: ' + c + ' (' + n + ')'; },
+      rising: function (ty, p) { return ty + ' a subir: +' + p + '% esta semana'; }, common: function (ty, n) { return 'Mais comum esta semana: ' + ty + ' (' + n + ')'; },
+      busiest: function (d, n) { return 'Dia mais ativo dos últimos 30 dias: ' + d + ' (' + n + ' notícias)'; },
+      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' notícia' : ' notícias'); } },
+    en: { newBadge: 'New', newPill: function (n) { return n === 1 ? '1 new item since you last looked' : n + ' new items since you last looked'; },
+      liveNote: 'Pulsing: last hour', replay: function (n) { return 'Replay ' + n + ' days'; }, stop: 'Stop',
+      week: function (p) { return (p > 0 ? '\u2191 ' : p < 0 ? '\u2193 ' : '= ') + Math.abs(p) + '% vs. previous week'; },
+      hlTitle: 'Highlights', topCountry: function (c, n) { return 'Most targeted country this week: ' + c + ' (' + n + ')'; },
+      rising: function (ty, p) { return ty + ' rising: +' + p + '% this week'; }, common: function (ty, n) { return 'Most common this week: ' + ty + ' (' + n + ')'; },
+      busiest: function (d, n) { return 'Busiest day in the last 30 days: ' + d + ' (' + n + ' stories)'; },
+      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' story' : ' stories'); } },
+    fr: { newBadge: 'Nouveau', newPill: function (n) { return n === 1 ? '1 nouveauté depuis votre dernière visite' : n + ' nouveautés depuis votre dernière visite'; },
+      liveNote: 'Clignote : dernière heure', replay: function (n) { return 'Revoir ' + n + ' jours'; }, stop: 'Arrêter',
+      week: function (p) { return (p > 0 ? '\u2191 ' : p < 0 ? '\u2193 ' : '= ') + Math.abs(p) + ' % vs semaine précédente'; },
+      hlTitle: 'À la une', topCountry: function (c, n) { return 'Pays le plus touché cette semaine : ' + c + ' (' + n + ')'; },
+      rising: function (ty, p) { return ty + ' en hausse : +' + p + ' % cette semaine'; }, common: function (ty, n) { return 'Le plus fréquent cette semaine : ' + ty + ' (' + n + ')'; },
+      busiest: function (d, n) { return 'Jour le plus actif des 30 derniers jours : ' + d + ' (' + n + ' articles)'; },
+      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' article' : ' articles'); } }
+  };
+
+  function isNew(it) { return !!(it && it.id && S.newIds[it.id]); }
+  function allIds(d) {
+    var o = {}; if (!d) return o;
+    (d.news || []).concat(d.alerts || [], d.breaches || []).forEach(function (it) { if (it.id) o[it.id] = 1; });
+    return o;
+  }
+  function markNew(oldD, newD) {
+    if (!valid(oldD)) return;
+    var prev = allIds(oldD), add = [];
+    (newD.news || []).concat(newD.alerts || [], newD.breaches || []).forEach(function (it) { if (it.id && !prev[it.id]) add.push(it.id); });
+    if (!add.length || add.length > 40) return; // muitas de uma vez = cópia muito antiga; não marcar
+    add.forEach(function (id) { S.newIds[id] = 1; });
+  }
+
+  // Histórico: dias registados (ordenados) e séries diárias desde o primeiro dia
+  function histDays() { var h = (S.data && S.data.history) || {}; return Object.keys(h).sort(); }
+  function series(field, n) {
+    var h = (S.data && S.data.history) || {}, first = histDays()[0], out = [];
+    if (!first) return out;
+    for (var i = n - 1; i >= 0; i--) {
+      var k = dayKey(new Date(Date.now() - i * 864e5));
+      if (k < first) continue;
+      out.push({ k: k, v: h[k] ? (h[k][field] || 0) : 0, row: h[k] || {} });
+    }
+    return out;
+  }
+  function sumBy(rows, fn) { return rows.reduce(function (a, r) { return a + (fn(r) || 0); }, 0); }
+  function spark(vals) {
+    var w = 80, hgt = 20, mx = Math.max.apply(null, vals.concat(1)), st = vals.length > 1 ? w / (vals.length - 1) : w;
+    var pts = vals.map(function (v, i) { return (i * st).toFixed(1) + ',' + (hgt - 2 - (v / mx) * (hgt - 4)).toFixed(1); }).join(' ');
+    return sv('svg', { class: 'spark', viewBox: '0 0 ' + w + ' ' + hgt, preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [sv('polyline', { points: pts })]);
+  }
+  function trendBlock(field) {
+    var s14 = series(field, 14);
+    if (s14.length < 3) return null;
+    var kids = [spark(s14.map(function (r) { return r.v; }))];
+    if (s14.length >= 14) {
+      var cur = sumBy(s14.slice(7), function (r) { return r.v; }), prev = sumBy(s14.slice(0, 7), function (r) { return r.v; });
+      if (prev >= 5) {
+        var pct = Math.round((cur - prev) / prev * 100);
+        kids.push(el('em', { class: 'trend ' + (pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat'), text: DY[S.lang].week(pct) }));
+      }
+    }
+    return el('div', { class: 'trend-wrap' }, kids);
+  }
+  function fmtDay(k) { return new Date(k + 'T12:00:00').toLocaleDateString(t().locale, { day: 'numeric', month: 'long' }); }
+  function highlights(news) {
+    var D = DY[S.lang], items = [];
+    var s30 = series('n', 30), last7 = s30.slice(-7), prev7 = s30.length >= 14 ? s30.slice(-14, -7) : null;
+    // País mais atingido (7 dias)
+    var cc = {};
+    if (last7.length >= 3) last7.forEach(function (r) { var c = r.row.c || {}; Object.keys(c).forEach(function (k) { cc[k] = (cc[k] || 0) + c[k]; }); });
+    else news.forEach(function (it) { if (it.country && it.country.code && within(it, 7 * 864e5)) cc[it.country.code] = (cc[it.country.code] || 0) + 1; });
+    var topC = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; })[0];
+    if (topC && cc[topC] >= 2) items.push({ text: D.topCountry(countryName(topC), cc[topC]), act: function () { pickCountry(topC); } });
+    // Tipo a subir (precisa de 14 dias) ou mais comum
+    var tc = {}, tp = {};
+    last7.forEach(function (r) { var x = r.row.t || {}; Object.keys(x).forEach(function (k) { tc[k] = (tc[k] || 0) + x[k]; }); });
+    if (prev7) prev7.forEach(function (r) { var x = r.row.t || {}; Object.keys(x).forEach(function (k) { tp[k] = (tp[k] || 0) + x[k]; }); });
+    var best = null;
+    if (prev7) Object.keys(tc).forEach(function (k) {
+      if (k === 'other' || (tp[k] || 0) < 3) return;
+      var p = Math.round((tc[k] - tp[k]) / tp[k] * 100);
+      if (p >= 30 && (!best || p > best.p)) best = { k: k, p: p };
+    });
+    if (best) items.push({ text: D.rising(t().types[best.k] || best.k, best.p), act: function () { S.type = best.k; render(true); } });
+    else {
+      if (!last7.length) news.forEach(function (it) { if (within(it, 7 * 864e5)) tc[it.type] = (tc[it.type] || 0) + 1; });
+      var topT = Object.keys(tc).filter(function (k) { return k !== 'other'; }).sort(function (a, b) { return tc[b] - tc[a]; })[0];
+      if (topT && tc[topT] >= 2) items.push({ text: D.common(t().types[topT] || topT, tc[topT]), act: function () { S.type = topT; render(true); } });
+    }
+    // Dia mais ativo (30 dias)
+    if (s30.length >= 7) {
+      var bd = s30.reduce(function (a, r) { return r.v > a.v ? r : a; }, { v: -1 });
+      if (bd.v > 0) items.push({ text: D.busiest(fmtDay(bd.k), bd.v), act: function () { S.tab = 3; render(); } });
+    }
+    if (!items.length) return null;
+    return el('section', { class: 'card hl' }, [el('h2', { text: D.hlTitle }), el('ul', { class: 'hl-list' }, items.map(function (x) {
+      return el('li', {}, [el('button', { type: 'button', class: 'hl-item', on: { click: x.act } }, [el('span', { text: x.text }), icon('chev')])]);
+    }))]);
+  }
+
+  // Replay: anima o mapa dia a dia com os países de cada dia
+  function startReplay(svg, map) {
+    var days = series('n', 30); if (days.length < 2) return;
+    var mx = 1; days.forEach(function (r) { var c = r.row.c || {}; Object.keys(c).forEach(function (k) { mx = Math.max(mx, c[k]); }); });
+    var paths = svg.querySelectorAll('[data-k]');
+    var label = el('div', { class: 'replay-label', role: 'status', 'aria-live': 'polite' });
+    var bar = el('div', { class: 'replay-bar' }, [el('i')]);
+    map.appendChild(label); map.appendChild(bar); map.classList.add('replaying');
+    var btn = map.parentNode.querySelector('.replay-btn');
+    if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = DY[S.lang].stop; btn.firstChild.textContent = '\u25A0 '; }
+    var i = 0, step = prefersReduced() ? 1100 : 600;
+    function frame() {
+      var r = days[i], c = r.row.c || {};
+      Array.prototype.forEach.call(paths, function (p) {
+        var lv = level(c[p.getAttribute('data-k')] || 0, mx);
+        p.setAttribute('class', 'c' + (lv ? ' l' + lv : ''));
+      });
+      label.textContent = DY[S.lang].replayDay(fmtDay(r.k), r.v);
+      bar.firstChild.style.width = ((i + 1) / days.length * 100).toFixed(1) + '%';
+      i++;
+      S.replay = setTimeout(i < days.length ? frame : function () { S.replay = setTimeout(stopReplay, 1400); }, step);
+    }
+    S.replay = -1; frame();
+  }
+  function stopReplay() {
+    if (S.replay && S.replay !== -1) clearTimeout(S.replay);
+    S.replay = null; render(true);
+  }
+
+  // Atualização automática a cada 5 minutos, com a app aberta e visível
+  setInterval(function () {
+    if (document.visibilityState === 'visible' && navigator.onLine && !S.replay && S.status !== 'sample') loadData();
+  }, 5 * 60 * 1000);
 
   /* ================= Extras (palavras-passe, jogo, estatísticas) ================= */
   var EX = window.AAExtras ? window.AAExtras({ el: el, toast: toast, lang: function () { return S.lang; }, copied: function () { return t().copied; } }) : null;
