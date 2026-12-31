@@ -1,6 +1,6 @@
 /* CyberAtlas — modo offline. Guarda a app; os dados são guardados pela própria app. */
-var VERSION = 'ca-v2';
-var SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'map-data.js', 'manifest.webmanifest',
+var VERSION = 'ca-v3';
+var SHELL = ['./', 'index.html', 'styles.css?v=2', 'app.js?v=2', 'config.js?v=2', 'map-data.js?v=2', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // Rede primeiro (para receber atualizações da app); se falhar, usa a cópia guardada.
-  e.respondWith(fetch(req).then(function (res) {
+  // cache: 'no-cache' obriga a confirmar com o servidor, para nunca misturar versões antigas e novas
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
     if (res && res.ok) {
       var copy = res.clone();
       caches.open(VERSION).then(function (c) { c.put(req, copy); });
