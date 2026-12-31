@@ -13,4 +13,4 @@ window.ATTACKAWARE_DATA_CACHE_URL = 'https://data.attackaware.app/';
 
 // Estatísticas de visitas (Cloudflare Web Analytics, sem cookies). Cole o token entre as plicas.
 // Enquanto estiver vazio, não é recolhida nenhuma estatística.
-window.ATTACKAWARE_CF_ANALYTICS_TOKEN = '';
+window.ATTACKAWARE_CF_ANALYTICS_TOKEN = '2e2248af6e544b5b91ccfab870db3884';
