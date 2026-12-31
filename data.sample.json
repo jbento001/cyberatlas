@@ -1,0 +1,273 @@
+{
+ "v": 1,
+ "updatedAt": "2026-12-31T10:42:00Z",
+ "sources": [
+  {
+   "id": "sample",
+   "name": "Dados de exemplo",
+   "ok": true
+  }
+ ],
+ "news": [
+  {
+   "id": "s1",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-31T10:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Hospital suspende consultas após ataque de ransomware",
+    "en": "Sample: Hospital suspends appointments after ransomware attack"
+   },
+   "type": "ransom",
+   "svc": [],
+   "country": {
+    "code": "ES",
+    "lat": 40.2,
+    "lon": -3.6
+   }
+  },
+  {
+   "id": "s2",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-31T08:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Falsas mensagens de entrega pedem pagamento por SMS",
+    "en": "Sample: Fake delivery texts ask for payment"
+   },
+   "type": "phish",
+   "svc": [
+    "sms"
+   ],
+   "country": {
+    "code": "PT",
+    "lat": 39.6,
+    "lon": -8.0
+   }
+  },
+  {
+   "id": "s3",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-31T06:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Loja online confirma fuga de emails de clientes",
+    "en": "Sample: Online shop confirms customer email leak"
+   },
+   "type": "breach",
+   "svc": [
+    "email"
+   ],
+   "country": {
+    "code": "US",
+    "lat": 39.8,
+    "lon": -98.6
+   }
+  },
+  {
+   "id": "s4",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-31T03:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Operador de internet afetado por ataque DDoS",
+    "en": "Sample: Internet provider hit by DDoS attack"
+   },
+   "type": "outage",
+   "svc": [
+    "net"
+   ],
+   "country": {
+    "code": "JP",
+    "lat": 36.2,
+    "lon": 138.3
+   }
+  },
+  {
+   "id": "s5",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-30T23:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Burla no WhatsApp faz-se passar por familiares",
+    "en": "Sample: WhatsApp scam impersonates relatives"
+   },
+   "type": "phish",
+   "svc": [
+    "phone"
+   ],
+   "country": {
+    "code": "BR",
+    "lat": -14.2,
+    "lon": -51.9
+   }
+  },
+  {
+   "id": "s6",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-30T15:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Nova falha em telemóveis Android corrigida",
+    "en": "Sample: New Android phone flaw fixed"
+   },
+   "type": "patch",
+   "svc": [
+    "phone"
+   ],
+   "country": null
+  },
+  {
+   "id": "s7",
+   "src": "sample",
+   "srcName": "Exemplo",
+   "url": "https://example.com/",
+   "date": "2026-12-30T09:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Cadeia de lojas investiga acesso indevido",
+    "en": "Sample: Retail chain investigates unauthorised access"
+   },
+   "type": "breach",
+   "svc": [
+    "email"
+   ],
+   "country": {
+    "code": "GB",
+    "lat": 53.0,
+    "lon": -1.6
+   }
+  }
+ ],
+ "alerts": [
+  {
+   "id": "s10",
+   "src": "sample",
+   "srcName": "CNCS / CERT.PT (exemplo)",
+   "url": "https://example.com/",
+   "date": "2026-12-31T09:00:00Z",
+   "lang": "pt",
+   "title": {
+    "pt": "Exemplo: Campanha de phishing em nome de banco",
+    "en": "Sample: Phishing campaign impersonating a bank"
+   },
+   "type": "phish",
+   "svc": [
+    "email",
+    "sms"
+   ],
+   "country": {
+    "code": "PT",
+    "lat": 39.6,
+    "lon": -8.0
+   }
+  },
+  {
+   "id": "s11",
+   "src": "sample",
+   "srcName": "CISA KEV (exemplo)",
+   "url": "https://example.com/",
+   "date": "2026-12-31T05:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Falha no navegador a ser explorada",
+    "en": "Sample: Browser flaw being exploited"
+   },
+   "type": "patch",
+   "svc": [
+    "browser"
+   ],
+   "country": null,
+   "exploited": true
+  },
+  {
+   "id": "s12",
+   "src": "sample",
+   "srcName": "CISA KEV (exemplo)",
+   "url": "https://example.com/",
+   "date": "2026-12-30T05:00:00Z",
+   "lang": "en",
+   "title": {
+    "pt": "Exemplo: Routers domésticos com falha de acesso remoto",
+    "en": "Sample: Home routers with remote access flaw"
+   },
+   "type": "router",
+   "svc": [
+    "router",
+    "net"
+   ],
+   "country": null,
+   "exploited": true
+  }
+ ],
+ "breaches": [
+  {
+   "id": "b1",
+   "src": "sample",
+   "srcName": "Have I Been Pwned (exemplo)",
+   "url": "https://haveibeenpwned.com/",
+   "date": "2026-12-30T05:00:00Z",
+   "breachDate": "2026-11-20",
+   "name": "Exemplo Fitness App",
+   "domain": "example.com",
+   "count": 250000,
+   "classes": {
+    "en": [
+     "Email addresses",
+     "Names"
+    ],
+    "pt": [
+     "Endereços de email",
+     "Nomes"
+    ]
+   },
+   "money": false,
+   "type": "breach",
+   "svc": [
+    "email"
+   ],
+   "lang": "en"
+  },
+  {
+   "id": "b2",
+   "src": "sample",
+   "srcName": "Have I Been Pwned (exemplo)",
+   "url": "https://haveibeenpwned.com/",
+   "date": "2026-12-28T23:00:00Z",
+   "breachDate": "2026-10-02",
+   "name": "Exemplo Loja",
+   "domain": "example.org",
+   "count": 1200000,
+   "classes": {
+    "en": [
+     "Email addresses",
+     "Passwords",
+     "Credit cards"
+    ],
+    "pt": [
+     "Endereços de email",
+     "Palavras-passe",
+     "Cartões de crédito"
+    ]
+   },
+   "money": true,
+   "type": "breach",
+   "svc": [
+    "email"
+   ],
+   "lang": "en"
+  }
+ ]
+}

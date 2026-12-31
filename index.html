@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CyberAtlas</title>
+<meta name="description" content="Ciberataques e alertas de segurança no mundo, explicados de forma simples, com o que fazer a seguir.">
+<meta name="theme-color" content="#0f1e36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CyberAtlas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="styles.css">
+<script>
+  try {
+    var t = localStorage.getItem('ca-theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+<script src="config.js" defer></script>
+<script src="map-data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<header class="top">
+  <div class="top-text">
+    <p class="brand">CyberAtlas</p>
+    <h1 id="title">Mapa</h1>
+    <p id="subtitle" class="sub"></p>
+  </div>
+  <div class="top-actions">
+    <button type="button" id="btn-theme" class="top-btn"></button>
+    <button type="button" id="btn-lang" class="top-btn"></button>
+  </div>
+</header>
+<div id="banner" class="banner" role="status" hidden></div>
+<main id="main" tabindex="-1"></main>
+<nav class="tabs" id="tabs" aria-label="Secções"></nav>
+<noscript><p class="noscript">O CyberAtlas precisa de JavaScript ativo. / CyberAtlas needs JavaScript enabled.</p></noscript>
+</body>
+</html>
