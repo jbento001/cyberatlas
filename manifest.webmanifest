@@ -1,8 +1,8 @@
 {
-  "name": "CyberAtlas",
-  "short_name": "CyberAtlas",
-  "description": "Ciberataques e alertas de segurança no mundo, com o que fazer a seguir.",
-  "lang": "pt-PT",
+  "name": "AttackAware",
+  "short_name": "AttackAware",
+  "description": "Cyberattacks and security alerts worldwide, with what to do next.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

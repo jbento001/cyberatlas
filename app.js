@@ -1,4 +1,4 @@
-/* CyberAtlas — app. Sem contas, sem rastreio: preferências guardadas só neste dispositivo. */
+/* AttackAware — app. Sem contas, sem rastreio: preferências guardadas só neste dispositivo. */
 (function () {
   'use strict';
 
@@ -15,12 +15,12 @@
       zoomIn: 'Aproximar', zoomOut: 'Afastar', world: 'Mundo', less: 'Menos', more: 'Mais',
       mapHint: 'Toque num país colorido ou escolha-o na lista. O mapa mostra onde está a vítima, quando a notícia o indica.',
       noPlace: function (n) { return n === 1 ? '1 notícia sem país indicado.' : n + ' notícias sem país indicado.'; },
-      countries: 'Países com incidentes', all: 'Todos', filterBy: 'Filtrar por tipo',
+      countries: 'Países com incidentes', all: 'Todos', filterBy: 'Filtrar por tipo', onlyMine: 'O que me afeta',
       inCountry: function (c, n) { return n + (n === 1 ? ' incidente em ' : ' incidentes em ') + c; },
       pinLabel: function (c, n) { return c + ': ' + n + (n === 1 ? ' incidente' : ' incidentes'); },
       mine: 'Os meus serviços', mineNone: 'Escolha o que usa para ver primeiro o que o afeta',
       mineSome: function (n) { return n + (n === 1 ? ' escolhido' : ' escolhidos'); },
-      mineHint: 'O que o afeta aparece primeiro, com a etiqueta "Afeta-te". As escolhas ficam só neste dispositivo.',
+      mineHint: 'O que o afeta fica marcado com "Afeta-te" e pode filtrar por "O que me afeta". As escolhas ficam só neste dispositivo.',
       chips: { email: 'Email', sms: 'SMS', browser: 'Navegador', router: 'Router', net: 'Internet em casa', phone: 'Telemóvel', computer: 'Computador' },
       types: { ransom: 'Ransomware', phish: 'Burla', breach: 'Fuga de dados', outage: 'Serviço em baixo', patch: 'Falha de segurança', router: 'Router', other: 'Incidente' },
       groups: { ransom: 'Ransomware', phish: 'Burlas', breach: 'Fugas', flaw: 'Falhas', other: 'Outros' },
@@ -29,7 +29,7 @@
       sample: 'Dados de exemplo: a recolha automática ainda não está ligada.', stale: 'Os dados podem estar desatualizados.',
       offline: 'Sem ligação: a mostrar os últimos dados guardados.', loadFail: 'Não foi possível carregar os dados. Tente mais tarde.',
       people: function (n) { return n.toLocaleString('pt-PT') + ' contas'; }, exposed: 'Dados expostos: ', breachDate: 'Fuga em ',
-      checkEmail: 'Verificar o meu email', hibpNote: 'Abre o site Have I Been Pwned. O CyberAtlas não vê o seu email.',
+      checkEmail: 'Verificar o meu email', hibpNote: 'Abre o site Have I Been Pwned. O AttackAware não vê o seu email.',
       hibpCredit: 'Dados de fugas: Have I Been Pwned (CC BY 4.0).',
       down: 'Um serviço não funciona?', downText: 'Veja se outras pessoas têm o mesmo problema.', downPt: 'Downdetector Portugal', downWorld: 'Outros países',
       ranges: ['30 dias', '90 dias', '12 meses'], totals: ['Notícias', 'Alertas', 'Fugas'],
@@ -46,11 +46,11 @@
         ['Guarde provas e denuncie', 'Faça capturas de ecrã e apresente queixa à Polícia Judiciária, PSP ou GNR. Incidentes também podem ser reportados ao CERT.PT.']
       ],
       scamsTitle: 'Sinais de burla', scams: ['Urgência ("a sua conta será bloqueada hoje")', 'Pedido de códigos, palavras-passe ou dados do cartão', 'Ligações encurtadas ou endereços parecidos com os oficiais', 'Pagamentos pequenos para "libertar" uma encomenda', 'Alguém conhecido a pedir dinheiro a partir de um número novo'],
-      installTitle: 'Instalar a app', installBtn: 'Instalar o CyberAtlas',
+      installTitle: 'Instalar a app', installBtn: 'Instalar o AttackAware',
       installIos: 'No iPhone: toque em Partilhar e depois em "Adicionar ao ecrã principal".',
       installOther: 'No Android: menu do navegador e "Instalar app" ou "Adicionar ao ecrã principal".',
       aboutTitle: 'Fontes e privacidade',
-      about: 'O CyberAtlas resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: tema, idioma e escolhas ficam só neste dispositivo.',
+      about: 'O AttackAware resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: tema, idioma e escolhas ficam só neste dispositivo.',
       sourcesLabel: 'Fontes: ', skip: 'Saltar para o conteúdo'
     },
     en: {
@@ -64,12 +64,12 @@
       zoomIn: 'Zoom in', zoomOut: 'Zoom out', world: 'World', less: 'Fewer', more: 'More',
       mapHint: 'Tap a coloured country or pick it from the list. The map shows where the victim is, when the story says so.',
       noPlace: function (n) { return n === 1 ? '1 story names no country.' : n + ' stories name no country.'; },
-      countries: 'Countries with incidents', all: 'All', filterBy: 'Filter by type',
+      countries: 'Countries with incidents', all: 'All', filterBy: 'Filter by type', onlyMine: 'Affects me',
       inCountry: function (c, n) { return n + (n === 1 ? ' incident in ' : ' incidents in ') + c; },
       pinLabel: function (c, n) { return c + ': ' + n + (n === 1 ? ' incident' : ' incidents'); },
       mine: 'My services', mineNone: 'Pick what you use to see what affects you first',
       mineSome: function (n) { return n + ' selected'; },
-      mineHint: 'What affects you comes first, tagged "Affects you". Choices stay on this device only.',
+      mineHint: 'What affects you is tagged "Affects you" and you can filter by "Affects me". Choices stay on this device only.',
       chips: { email: 'Email', sms: 'Text messages', browser: 'Web browser', router: 'Router', net: 'Home internet', phone: 'Phone', computer: 'Computer' },
       types: { ransom: 'Ransomware', phish: 'Scam', breach: 'Data breach', outage: 'Outage', patch: 'Security flaw', router: 'Router', other: 'Incident' },
       groups: { ransom: 'Ransomware', phish: 'Scams', breach: 'Breaches', flaw: 'Flaws', other: 'Other' },
@@ -78,7 +78,7 @@
       sample: 'Sample data: automatic collection is not connected yet.', stale: 'Data may be out of date.',
       offline: 'Offline: showing the last saved data.', loadFail: 'Could not load data. Please try again later.',
       people: function (n) { return n.toLocaleString('en-GB') + ' accounts'; }, exposed: 'Exposed data: ', breachDate: 'Breached on ',
-      checkEmail: 'Check my email', hibpNote: 'Opens the Have I Been Pwned website. CyberAtlas never sees your email.',
+      checkEmail: 'Check my email', hibpNote: 'Opens the Have I Been Pwned website. AttackAware never sees your email.',
       hibpCredit: 'Breach data: Have I Been Pwned (CC BY 4.0).',
       down: 'Is a service not working?', downText: 'See whether other people have the same problem.', downPt: 'Downdetector Portugal', downWorld: 'Other countries',
       ranges: ['30 days', '90 days', '12 months'], totals: ['News', 'Alerts', 'Breaches'],
@@ -95,25 +95,74 @@
         ['Keep evidence and report it', 'Take screenshots and report it to the police in your country.']
       ],
       scamsTitle: 'Signs of a scam', scams: ['Urgency ("your account will be blocked today")', 'Requests for codes, passwords or card details', 'Short links or addresses that look like the official ones', 'Small payments to "release" a parcel', 'Someone you know asking for money from a new number'],
-      installTitle: 'Install the app', installBtn: 'Install CyberAtlas',
+      installTitle: 'Install the app', installBtn: 'Install AttackAware',
       installIos: 'On iPhone: tap Share, then "Add to Home Screen".',
       installOther: 'On Android: open the browser menu and tap "Install app" or "Add to Home screen".',
       aboutTitle: 'Sources and privacy',
-      about: 'CyberAtlas automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: theme, language and choices stay on this device.',
+      about: 'AttackAware automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: theme, language and choices stay on this device.',
       sourcesLabel: 'Sources: ', skip: 'Skip to content'
+    },
+    fr: {
+      locale: 'fr-FR',
+      tabs: ['Carte', 'Alertes', 'Fuites', 'Historique', 'Aide'],
+      titles: ['Incidents dans le monde', 'Alertes', 'Fuites de données', 'Historique', 'Aide'],
+      subs: ['', 'Failles exploitées et avis officiels', 'Services ayant exposé des données de clients', 'Évolution des incidents dans le temps', 'Que faire et comment se protéger'],
+      settings: 'Réglages', close: 'Fermer', theme: 'Thème', themes: ['Appareil', 'Clair', 'Sombre'], language: 'Langue',
+      updated: function (a) { return 'Mis à jour ' + a; },
+      stats: ['Incidents des dernières 24 h', 'Failles exploitées (7 jours)', 'Nouvelles fuites (7 jours)'],
+      zoomIn: 'Zoomer', zoomOut: 'Dézoomer', world: 'Monde', less: 'Moins', more: 'Plus',
+      mapHint: 'Touchez un pays coloré ou choisissez-le dans la liste. La carte montre où se trouve la victime, quand l\u2019article l\u2019indique.',
+      noPlace: function (n) { return n === 1 ? '1 article sans pays indiqué.' : n + ' articles sans pays indiqué.'; },
+      countries: 'Pays touchés', all: 'Tous', filterBy: 'Filtrer par type', onlyMine: 'Ce qui me concerne',
+      inCountry: function (c, n) { return n + (n === 1 ? ' incident : ' : ' incidents : ') + c; },
+      pinLabel: function (c, n) { return c + ' : ' + n + (n === 1 ? ' incident' : ' incidents'); },
+      mine: 'Mes services', mineNone: 'Choisissez ce que vous utilisez pour repérer ce qui vous concerne',
+      mineSome: function (n) { return n + (n === 1 ? ' choisi' : ' choisis'); },
+      mineHint: 'Ce qui vous concerne est marqué « Vous concerne ». Vos choix restent sur cet appareil.',
+      chips: { email: 'E-mail', sms: 'SMS', browser: 'Navigateur', router: 'Box / routeur', net: 'Internet à la maison', phone: 'Téléphone', computer: 'Ordinateur' },
+      types: { ransom: 'Rançongiciel', phish: 'Arnaque', breach: 'Fuite de données', outage: 'Service en panne', patch: 'Faille de sécurité', router: 'Routeur', other: 'Incident' },
+      groups: { ransom: 'Rançongiciels', phish: 'Arnaques', breach: 'Fuites', flaw: 'Failles', other: 'Autres' },
+      exploited: 'Exploitée', affects: 'Vous concerne', todo: 'Que faire maintenant', read: 'Source', share: 'Partager',
+      copied: 'Lien copié', autoTr: 'traduction automatique', empty: 'Rien à afficher.',
+      sample: 'Données d\u2019exemple : la collecte automatique n\u2019est pas encore connectée.', stale: 'Les données ne sont peut-être pas à jour.',
+      offline: 'Hors ligne : affichage des dernières données enregistrées.', loadFail: 'Impossible de charger les données. Réessayez plus tard.',
+      people: function (n) { return n.toLocaleString('fr-FR') + ' comptes'; }, exposed: 'Données exposées : ', breachDate: 'Fuite le ',
+      checkEmail: 'Vérifier mon e-mail', hibpNote: 'Ouvre le site Have I Been Pwned. AttackAware ne voit jamais votre e-mail.',
+      hibpCredit: 'Données de fuites : Have I Been Pwned (CC BY 4.0).',
+      down: 'Un service ne fonctionne pas ?', downText: 'Vérifiez si d\u2019autres personnes ont le même problème.', downPt: 'Downdetector Portugal', downWorld: 'Autres pays',
+      ranges: ['30 jours', '90 jours', '12 mois'], totals: ['Actualités', 'Alertes', 'Fuites'],
+      chartLabel: function (n, r) { return n + ' entrées sur ' + r + '.'; }, topCountries: 'Pays les plus touchés',
+      recent: 'Journal des 60 derniers jours', showMore: 'Afficher plus', today: 'Aujourd\u2019hui', yesterday: 'Hier',
+      historyStart: 'L\u2019historique s\u2019enrichit chaque heure. Revenez dans quelques jours pour voir l\u2019évolution.',
+      checkTitle: 'Me protéger en 10 minutes', checkDone: function (a, b) { return a + ' sur ' + b + ' faits'; },
+      checks: ['Activez la validation en deux étapes pour votre e-mail.', 'Utilisez un gestionnaire de mots de passe, ou au moins un mot de passe différent par site.', 'Activez les mises à jour automatiques sur votre téléphone et votre ordinateur.', 'Changez le mot de passe d\u2019origine de votre box ou routeur.', 'Vérifiez votre e-mail sur Have I Been Pwned.', 'Convenez d\u2019un mot de code en famille pour les demandes d\u2019argent.'],
+      helpTitle: 'J\u2019ai été attaqué. Que faire ?',
+      helpSteps: [
+        ['Sécurisez d\u2019abord votre e-mail', 'Depuis un appareil sûr, changez le mot de passe, déconnectez les autres sessions et activez la validation en deux étapes. Votre e-mail permet de récupérer vos autres comptes.'],
+        ['Appelez votre banque si de l\u2019argent ou des cartes sont en jeu', 'Utilisez le numéro officiel au dos de votre carte. N\u2019utilisez jamais un contact reçu par message.'],
+        ['Changez les mots de passe réutilisés', 'Partout où vous utilisiez le même mot de passe, changez-le.'],
+        ['Gardez des preuves et portez plainte', 'Faites des captures d\u2019écran et signalez-le à la police de votre pays.']
+      ],
+      scamsTitle: 'Signes d\u2019arnaque', scams: ['L\u2019urgence (« votre compte sera bloqué aujourd\u2019hui »)', 'Une demande de codes, de mots de passe ou de données de carte', 'Des liens raccourcis ou des adresses qui ressemblent aux officielles', 'Un petit paiement pour « débloquer » un colis', 'Un proche qui demande de l\u2019argent depuis un nouveau numéro'],
+      installTitle: 'Installer l\u2019app', installBtn: 'Installer AttackAware',
+      installIos: 'Sur iPhone : touchez Partager, puis « Sur l\u2019écran d\u2019accueil ».',
+      installOther: 'Sur Android : menu du navigateur, puis « Installer l\u2019application » ou « Ajouter à l\u2019écran d\u2019accueil ».',
+      aboutTitle: 'Sources et confidentialité',
+      about: 'AttackAware résume automatiquement des actualités et des alertes publiques et renvoie toujours à la source d\u2019origine. Les actions proposées sont des conseils généraux, identiques pour chaque type d\u2019incident. Pas de compte, pas de publicité, pas de suivi : thème, langue et choix restent sur cet appareil.',
+      sourcesLabel: 'Sources : ', skip: 'Aller au contenu'
     }
   };
 
   var DO = {
-    ransom: { pt: ['Guarde cópias dos ficheiros importantes fora do computador.', 'Se é cliente do serviço afetado, desconfie de contactos a pedir dados.'], en: ['Keep copies of important files off your computer.', 'If you use the affected service, distrust contacts asking for your details.'] },
-    phish: { pt: ['Não abra ligações de mensagens inesperadas.', 'Confirme sempre no site ou na app oficial.'], en: ['Do not open links in unexpected messages.', 'Always check on the official website or app.'] },
-    breach: { pt: ['Mude a palavra-passe desse serviço e onde usar a mesma.', 'Ative a verificação em dois passos.'], en: ['Change that password and anywhere you reuse it.', 'Turn on two-step verification.'] },
-    outage: { pt: ['Siga a informação do serviço nos canais oficiais.', 'Desconfie de mensagens a oferecer compensações.'], en: ['Follow updates on the service\u2019s official channels.', 'Distrust messages offering compensation.'] },
-    patch: { pt: ['Instale a atualização assim que estiver disponível.', 'Ative as atualizações automáticas.'], en: ['Install the update as soon as it is available.', 'Turn on automatic updates.'] },
-    router: { pt: ['Atualize o software do router.', 'Mude a palavra-passe de origem do router.'], en: ['Update the router software.', 'Change the router\u2019s default password.'] },
-    other: { pt: ['Mantenha o sistema e as apps atualizados.', 'Use palavras-passe diferentes e verificação em dois passos.'], en: ['Keep your system and apps up to date.', 'Use different passwords and two-step verification.'] }
+    ransom: { pt: ['Guarde cópias dos ficheiros importantes fora do computador.', 'Se é cliente do serviço afetado, desconfie de contactos a pedir dados.'], en: ['Keep copies of important files off your computer.', 'If you use the affected service, distrust contacts asking for your details.'], fr: ['Gardez une copie de vos fichiers importants hors de l\u2019ordinateur.', 'Si vous êtes client du service touché, méfiez-vous des contacts qui demandent vos données.'] },
+    phish: { pt: ['Não abra ligações de mensagens inesperadas.', 'Confirme sempre no site ou na app oficial.'], en: ['Do not open links in unexpected messages.', 'Always check on the official website or app.'], fr: ['N\u2019ouvrez pas les liens des messages inattendus.', 'Vérifiez toujours sur le site ou l\u2019app officiels.'] },
+    breach: { pt: ['Mude a palavra-passe desse serviço e onde usar a mesma.', 'Ative a verificação em dois passos.'], en: ['Change that password and anywhere you reuse it.', 'Turn on two-step verification.'], fr: ['Changez ce mot de passe et partout où vous le réutilisez.', 'Activez la validation en deux étapes.'] },
+    outage: { pt: ['Siga a informação do serviço nos canais oficiais.', 'Desconfie de mensagens a oferecer compensações.'], en: ['Follow updates on the service\u2019s official channels.', 'Distrust messages offering compensation.'], fr: ['Suivez les informations du service sur ses canaux officiels.', 'Méfiez-vous des messages proposant une compensation.'] },
+    patch: { pt: ['Instale a atualização assim que estiver disponível.', 'Ative as atualizações automáticas.'], en: ['Install the update as soon as it is available.', 'Turn on automatic updates.'], fr: ['Installez la mise à jour dès qu\u2019elle est disponible.', 'Activez les mises à jour automatiques.'] },
+    router: { pt: ['Atualize o software do router.', 'Mude a palavra-passe de origem do router.'], en: ['Update the router software.', 'Change the router\u2019s default password.'], fr: ['Mettez à jour le logiciel du routeur.', 'Changez le mot de passe d\u2019origine du routeur.'] },
+    other: { pt: ['Mantenha o sistema e as apps atualizados.', 'Use palavras-passe diferentes e verificação em dois passos.'], en: ['Keep your system and apps up to date.', 'Use different passwords and two-step verification.'], fr: ['Gardez le système et les apps à jour.', 'Utilisez des mots de passe différents et la validation en deux étapes.'] }
   };
-  var MONEY = { pt: 'Vigie os movimentos da conta e do cartão.', en: 'Watch your bank and card statements.' };
+  var MONEY = { pt: 'Vigie os movimentos da conta e do cartão.', en: 'Watch your bank and card statements.', fr: 'Surveillez vos relevés bancaires et de carte.' };
   var TONE = { ransom: 'red', phish: 'amber', breach: 'blue', outage: 'violet', patch: 'violet', router: 'violet', other: 'grey' };
   var GROUP = { ransom: 'ransom', phish: 'phish', breach: 'breach', patch: 'flaw', router: 'flaw', outage: 'other', other: 'other' };
   var GROUP_ORDER = ['ransom', 'phish', 'breach', 'flaw', 'other'];
@@ -145,9 +194,19 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
   function loadRaw(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
 
+  function detectLang() {
+    var list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+    for (var i = 0; i < list.length; i++) {
+      var l = String(list[i]).toLowerCase();
+      if (l.indexOf('pt') === 0) return 'pt';
+      if (l.indexOf('fr') === 0) return 'fr';
+      if (l.indexOf('en') === 0) return 'en';
+    }
+    return 'en';
+  }
   var MAP = window.CA_MAP || { w: 1000, h: 436, c: {}, rest: '' };
   var S = {
-    lang: load('ca-lang', /^pt/i.test(navigator.language || '') ? 'pt' : 'en'),
+    lang: load('ca-lang', detectLang()),
     theme: loadRaw('ca-theme', 'system'),
     tab: 0, mine: load('ca-mine', []), checks: load('ca-checks', []),
     country: null, type: null, range: 0, recentN: 40,
@@ -155,6 +214,7 @@
     data: null, status: 'loading', installEvt: null
   };
   if (['system', 'light', 'dark'].indexOf(S.theme) < 0) S.theme = 'system';
+  if (!T[S.lang]) S.lang = 'en';
 
   /* ================= Utilitários ================= */
   function el(tag, attrs, kids) {
@@ -190,10 +250,11 @@
   }
   function titleOf(it) {
     var tt = it.title || {};
-    return { text: tt[S.lang] || tt[it.lang] || it.name || '', translated: !!tt[S.lang] && it.lang !== S.lang };
+    return { text: tt[S.lang] || tt.en || tt[it.lang] || it.name || '', translated: !!tt[S.lang] && it.lang !== S.lang };
   }
   function isMine(it) { return (it.svc || []).some(function (x) { return S.mine.indexOf(x) >= 0; }); }
-  function mineFirst(list) { return list.filter(isMine).concat(list.filter(function (x) { return !isMine(x); })); }
+  function byDate(list) { return list.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); }
+  function applyFilters(list) { return byDate(list.filter(function (it) { return (!S.type || it.type === S.type) && (!S.onlyMine || isMine(it)); })); }
   function within(it, ms) { return Date.now() - new Date(it.date).getTime() <= ms; }
   function prefersReduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function toast(msg) {
@@ -246,7 +307,7 @@
   function shareBtn(title, url) {
     if (!url) return null;
     return el('button', { type: 'button', class: 'lnk', on: { click: function () {
-      if (navigator.share) { navigator.share({ title: title, text: title + ' (CyberAtlas)', url: url }).catch(function () { /* cancelado */ }); return; }
+      if (navigator.share) { navigator.share({ title: title, text: title + ' (AttackAware)', url: url }).catch(function () { /* cancelado */ }); return; }
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast(t().copied); });
     } } }, [icon('share'), t().share]);
   }
@@ -307,14 +368,15 @@
   function typeFilter(list) {
     var counts = {}; list.forEach(function (it) { counts[it.type] = (counts[it.type] || 0) + 1; });
     var types = TYPE_ORDER.filter(function (k) { return counts[k]; });
-    if (types.length < 2) return null;
+    if (types.length < 2 && !S.mine.length) return null;
     var mk = function (k, label, n) {
-      var on = S.type === k;
-      return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', on: { click: function () { S.type = on && k ? null : k; render(true); } } },
+      var on = S.type === k && (k !== null || !S.onlyMine);
+      return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', on: { click: function () { if (k === null) S.onlyMine = false; S.type = on && k ? null : k; render(true); } } },
         [label, n !== null ? el('span', { class: 'n', text: String(n) }) : null]);
     };
     return el('div', { class: 'row', role: 'group', 'aria-label': t().filterBy },
-      [mk(null, t().all, null)].concat(types.map(function (k) { return mk(k, t().types[k], counts[k]); })));
+      [mk(null, t().all, null)].concat(S.mine.length ? [el('button', { type: 'button', class: 'chip', 'aria-pressed': S.onlyMine ? 'true' : 'false', on: { click: function () { S.onlyMine = !S.onlyMine; render(true); } } }, [t().onlyMine])] : [],
+        types.map(function (k) { return mk(k, t().types[k], counts[k]); })));
   }
   function listOf(main, list) {
     if (!list.length) { main.appendChild(el('p', { class: 'empty', text: t().empty })); return; }
@@ -444,21 +506,21 @@
     if (S.country) main.appendChild(el('h2', { class: 'screen-title', style: 'font-size:19px', text: t().inCountry(countryName(S.country), base.length) }));
     main.appendChild(mineBlock());
     var tf = typeFilter(base); if (tf) main.appendChild(tf);
-    listOf(main, mineFirst(base.filter(function (it) { return !S.type || it.type === S.type; })));
+    listOf(main, applyFilters(base));
   }
 
   function screenAlerts(main) {
     var list = S.data.alerts || [];
     main.appendChild(mineBlock());
     var tf = typeFilter(list); if (tf) main.appendChild(tf);
-    listOf(main, mineFirst(list.filter(function (it) { return !S.type || it.type === S.type; })));
+    listOf(main, applyFilters(list));
     main.appendChild(downCard());
   }
 
   function screenBreaches(main) {
     main.appendChild(el('a', { class: 'btn primary', href: 'https://haveibeenpwned.com/', target: '_blank', rel: 'noopener noreferrer' }, [icon('ext'), t().checkEmail]));
     main.appendChild(el('p', { class: 'hint', text: t().hibpNote }));
-    listOf(main, S.data.breaches || []);
+    listOf(main, byDate(S.data.breaches || []));
     main.appendChild(el('p', { class: 'fine', text: t().hibpCredit }));
   }
 
@@ -622,7 +684,7 @@
         } } });
       })),
       el('p', { class: 'lbl', id: 'lbl-lang', text: L.language }),
-      el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-lang' }, [['pt', 'Português'], ['en', 'English']].map(function (o) {
+      el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-lang' }, [['en', 'English'], ['pt', 'Português'], ['fr', 'Français']].map(function (o) {
         return el('button', { type: 'button', lang: o[0], 'aria-pressed': S.lang === o[0] ? 'true' : 'false', text: o[1], on: { click: function () {
           S.lang = o[0]; save('ca-lang', S.lang); render(true); openSettings();
         } } });
@@ -646,10 +708,10 @@
     document.querySelector('.skip').textContent = L.skip;
     document.getElementById('btn-settings').setAttribute('aria-label', L.settings);
     document.getElementById('updated').textContent = S.data && S.data.updatedAt ? L.updated(ago(S.data.updatedAt)) : '';
-    var nav = document.getElementById('tabs'); nav.textContent = ''; nav.setAttribute('aria-label', S.lang === 'pt' ? 'Secções' : 'Sections');
+    var nav = document.getElementById('tabs'); nav.textContent = ''; nav.setAttribute('aria-label', { pt: 'Secções', en: 'Sections', fr: 'Sections' }[S.lang]);
     L.tabs.forEach(function (name, i) {
       nav.appendChild(el('button', { type: 'button', class: 'tab', 'aria-current': i === S.tab ? 'page' : null, on: { click: function () {
-        if (S.tab === i) return; S.tab = i; S.type = null; S.recentN = 40; render(); document.getElementById('main').focus({ preventScroll: true });
+        if (S.tab === i) return; S.tab = i; S.type = null; S.onlyMine = false; S.recentN = 40; render(); document.getElementById('main').focus({ preventScroll: true });
       } } }, [icon('tab' + i), name]));
     });
     banner();

@@ -1,6 +1,6 @@
-/* CyberAtlas — modo offline. Guarda a app; os dados são guardados pela própria app. */
-var VERSION = 'ca-v3';
-var SHELL = ['./', 'index.html', 'styles.css?v=2', 'app.js?v=2', 'config.js?v=2', 'map-data.js?v=2', 'manifest.webmanifest',
+/* AttackAware — modo offline. Guarda a app; os dados são guardados pela própria app. */
+var VERSION = 'ca-v4';
+var SHELL = ['./', 'index.html', 'styles.css?v=3', 'app.js?v=3', 'config.js?v=3', 'map-data.js?v=3', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
