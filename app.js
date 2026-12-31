@@ -9,6 +9,13 @@
       tabs: ['Mapa', 'Alertas', 'Fugas', 'Histórico', 'Ajuda'],
       titles: ['Incidentes no mundo', 'Alertas', 'Fugas de dados', 'Histórico', 'Ajuda'],
       subs: ['', 'Falhas a ser exploradas e avisos oficiais', 'Serviços que expuseram dados de clientes', 'Evolução dos incidentes ao longo do tempo', 'O que fazer e como prevenir'],
+      push: 'Alertas no telemóvel', pushModes: ['Urgentes', 'Urgentes + resumo', 'Só resumo'],
+      pushHint: 'Urgentes: falhas a ser exploradas em produtos comuns (e alertas do CERT.PT, em português). Resumo: um aviso por dia às 19h. Máximo de 4 alertas urgentes por dia.',
+      pushEnable: 'Ativar alertas', pushAllow: 'Permitir notificações', pushOff: 'Desativar alertas', pushOn: 'Alertas ativos neste dispositivo.',
+      pushLoading: 'A preparar…', pushDenied: 'As notificações estão bloqueadas nas definições do navegador ou do telemóvel.',
+      pushNoSupport: 'Este navegador não suporta notificações.', pushIos: 'No iPhone, instale primeiro a app no ecrã principal e abra-a a partir do ícone.',
+      pushFail: 'Não foi possível ligar o serviço de alertas. Tente mais tarde.', pushCard: 'Receba um aviso quando surgir uma falha a ser explorada.', pushCardBtn: 'Configurar alertas',
+      pushPrivacy: 'Se ativar os alertas, o serviço OneSignal guarda a subscrição deste dispositivo, o idioma e o modo escolhido. Pode desativar a qualquer momento.',
       settings: 'Definições', close: 'Fechar', theme: 'Tema', themes: ['Dispositivo', 'Claro', 'Escuro'], language: 'Idioma',
       updated: function (a) { return 'Atualizado ' + a; },
       stats: ['Incidentes nas últimas 24 h', 'Falhas exploradas (7 dias)', 'Fugas novas (7 dias)'],
@@ -58,6 +65,13 @@
       tabs: ['Map', 'Alerts', 'Breaches', 'History', 'Help'],
       titles: ['Incidents worldwide', 'Alerts', 'Data breaches', 'History', 'Help'],
       subs: ['', 'Flaws being exploited and official warnings', 'Services that exposed customer data', 'How incidents evolve over time', 'What to do and how to prevent it'],
+      push: 'Phone alerts', pushModes: ['Urgent', 'Urgent + summary', 'Summary only'],
+      pushHint: 'Urgent: flaws being exploited in common products (and CERT.PT alerts, in Portuguese). Summary: one message a day at 7 pm Lisbon time. At most 4 urgent alerts a day.',
+      pushEnable: 'Turn on alerts', pushAllow: 'Allow notifications', pushOff: 'Turn off alerts', pushOn: 'Alerts are on for this device.',
+      pushLoading: 'Getting ready…', pushDenied: 'Notifications are blocked in your browser or phone settings.',
+      pushNoSupport: 'This browser does not support notifications.', pushIos: 'On iPhone, first add the app to your Home Screen and open it from the icon.',
+      pushFail: 'Could not reach the alerts service. Please try again later.', pushCard: 'Get notified when a flaw is being exploited.', pushCardBtn: 'Set up alerts',
+      pushPrivacy: 'If you turn on alerts, the OneSignal service stores this device\u2019s subscription, language and chosen mode. You can turn them off at any time.',
       settings: 'Settings', close: 'Close', theme: 'Theme', themes: ['Device', 'Light', 'Dark'], language: 'Language',
       updated: function (a) { return 'Updated ' + a; },
       stats: ['Incidents in the last 24 h', 'Exploited flaws (7 days)', 'New breaches (7 days)'],
@@ -107,6 +121,13 @@
       tabs: ['Carte', 'Alertes', 'Fuites', 'Historique', 'Aide'],
       titles: ['Incidents dans le monde', 'Alertes', 'Fuites de données', 'Historique', 'Aide'],
       subs: ['', 'Failles exploitées et avis officiels', 'Services ayant exposé des données de clients', 'Évolution des incidents dans le temps', 'Que faire et comment se protéger'],
+      push: 'Alertes sur le téléphone', pushModes: ['Urgentes', 'Urgentes + résumé', 'Résumé seul'],
+      pushHint: 'Urgentes : failles exploitées dans des produits courants (et alertes du CERT.PT, en portugais). Résumé : un message par jour à 19 h (heure de Lisbonne). Au plus 4 alertes urgentes par jour.',
+      pushEnable: 'Activer les alertes', pushAllow: 'Autoriser les notifications', pushOff: 'Désactiver les alertes', pushOn: 'Alertes activées sur cet appareil.',
+      pushLoading: 'Préparation…', pushDenied: 'Les notifications sont bloquées dans les réglages du navigateur ou du téléphone.',
+      pushNoSupport: 'Ce navigateur ne prend pas en charge les notifications.', pushIos: 'Sur iPhone, ajoutez d\u2019abord l\u2019app à l\u2019écran d\u2019accueil et ouvrez-la depuis l\u2019icône.',
+      pushFail: 'Impossible de joindre le service d\u2019alertes. Réessayez plus tard.', pushCard: 'Soyez prévenu quand une faille est exploitée.', pushCardBtn: 'Configurer les alertes',
+      pushPrivacy: 'Si vous activez les alertes, le service OneSignal enregistre l\u2019abonnement de cet appareil, la langue et le mode choisi. Vous pouvez les désactiver à tout moment.',
       settings: 'Réglages', close: 'Fermer', theme: 'Thème', themes: ['Appareil', 'Clair', 'Sombre'], language: 'Langue',
       updated: function (a) { return 'Mis à jour ' + a; },
       stats: ['Incidents des dernières 24 h', 'Failles exploitées (7 jours)', 'Nouvelles fuites (7 jours)'],
@@ -208,7 +229,7 @@
   var S = {
     lang: load('ca-lang', detectLang()),
     theme: loadRaw('ca-theme', 'system'),
-    tab: 0, mine: load('ca-mine', []), checks: load('ca-checks', []),
+    tab: 0, mine: load('ca-mine', []), checks: load('ca-checks', []), push: load('ca-push', null), pushMode: load('ca-push-mode', 'urgent'),
     country: null, type: null, range: 0, recentN: 40,
     vb: [0, 0, MAP.w, MAP.h],
     data: null, status: 'loading', installEvt: null
@@ -511,6 +532,7 @@
 
   function screenAlerts(main) {
     var list = S.data.alerts || [];
+    var pc = pushCard(); if (pc) main.appendChild(pc);
     main.appendChild(mineBlock());
     var tf = typeFilter(list); if (tf) main.appendChild(tf);
     listOf(main, applyFilters(list));
@@ -666,7 +688,87 @@
     }
     var names = (S.data && S.data.sources ? S.data.sources : []).map(function (s) { return s.name; }).join(', ');
     main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.aboutTitle }), el('p', { text: L.about }),
+      PUSH.appId ? el('p', { text: L.pushPrivacy }) : null,
       names ? el('p', { class: 'fine', text: L.sourcesLabel + names + '.' }) : null, el('p', { class: 'fine', text: L.hibpCredit })]));
+  }
+
+
+  /* ================= Alertas (OneSignal) ================= */
+  // O SDK do OneSignal só é carregado se a pessoa ativar os alertas.
+  var PUSH = { appId: String(window.ATTACKAWARE_ONESIGNAL_APP_ID || '').trim(), os: null, loading: false, failed: false };
+  function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+  function isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function loadOneSignal(done) {
+    if (PUSH.os) { done(); return; }
+    if (PUSH.loading) return;
+    PUSH.loading = true; PUSH.failed = false;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(function (OS) {
+      return OS.init({ appId: PUSH.appId, serviceWorkerPath: 'push/onesignal/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/push/onesignal/' } })
+        .then(function () { PUSH.os = OS; PUSH.loading = false; done(); })
+        .catch(function () { PUSH.loading = false; PUSH.failed = true; done(); });
+    });
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true;
+    sc.onerror = function () { PUSH.loading = false; PUSH.failed = true; done(); };
+    document.head.appendChild(sc);
+  }
+  function pushSetLang() { try { if (PUSH.os && S.push && PUSH.os.User.setLanguage) PUSH.os.User.setLanguage(S.lang); } catch (e) { /* ignorar */ } }
+  function pushSetMode(m) {
+    S.pushMode = m; save('ca-push-mode', m);
+    if (S.push && PUSH.os) { try { PUSH.os.User.addTags({ mode: m }); S.push = { mode: m }; save('ca-push', S.push); } catch (e) { /* ignorar */ } }
+  }
+  function pushAllow() {
+    var OS = PUSH.os; if (!OS) return;
+    Promise.resolve(OS.Notifications.requestPermission()).then(function () {
+      if (!OS.Notifications.permission) { toast(t().pushDenied); openSettings(); return; }
+      return Promise.resolve(OS.User.PushSubscription.optIn()).then(function () {
+        OS.User.addTags({ mode: S.pushMode });
+        S.push = { mode: S.pushMode }; save('ca-push', S.push); pushSetLang();
+        toast(t().pushOn); openSettings(); render(true);
+      });
+    }).catch(function () { toast(t().pushFail); openSettings(); });
+  }
+  function pushOff() {
+    var OS = PUSH.os;
+    try { if (OS) { OS.User.PushSubscription.optOut(); OS.User.removeTags(['mode']); } } catch (e) { /* ignorar */ }
+    S.push = null; save('ca-push', null); openSettings(); render(true);
+  }
+  function pushSection() {
+    var L = t();
+    if (!PUSH.appId) return null;
+    var kids = [el('p', { class: 'lbl', id: 'lbl-push', text: L.push })];
+    if (!pushSupported()) { kids.push(el('p', { class: 'hint', text: L.pushNoSupport })); return kids; }
+    if (isIos() && !isStandalone()) { kids.push(el('p', { class: 'hint', text: L.pushIos })); return kids; }
+    var modes = ['urgent', 'both', 'digest'];
+    kids.push(el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-push' }, modes.map(function (m, i) {
+      return el('button', { type: 'button', 'aria-pressed': S.pushMode === m ? 'true' : 'false', text: L.pushModes[i], on: { click: function () { pushSetMode(m); openSettings(); } } });
+    })));
+    kids.push(el('p', { class: 'hint', text: L.pushHint }));
+    var denied = 'Notification' in window && Notification.permission === 'denied';
+    if (denied) kids.push(el('p', { class: 'hint', text: L.pushDenied }));
+    else if (S.push) {
+      kids.push(el('p', { class: 'hint', style: 'color:var(--ok);font-weight:700', text: L.pushOn }));
+      kids.push(el('button', { type: 'button', class: 'btn', text: L.pushOff, on: { click: function () { loadOneSignal(pushOff); } } }));
+    } else if (PUSH.failed) {
+      kids.push(el('p', { class: 'hint', text: L.pushFail }));
+      kids.push(el('button', { type: 'button', class: 'btn', text: L.pushEnable, on: { click: function () { loadOneSignal(openSettings); openSettings(); } } }));
+    } else if (PUSH.os) {
+      kids.push(el('button', { type: 'button', class: 'btn primary', text: L.pushAllow, on: { click: pushAllow } }));
+    } else {
+      kids.push(el('button', { type: 'button', class: 'btn primary', text: PUSH.loading ? L.pushLoading : L.pushEnable, disabled: PUSH.loading ? true : null, on: { click: function () { loadOneSignal(openSettings); openSettings(); } } }));
+    }
+    kids.push(el('p', { class: 'fine', text: L.pushPrivacy }));
+    return kids;
+  }
+  function pushCard() {
+    if (!PUSH.appId || S.push || !pushSupported()) return null;
+    return el('section', { class: 'card' }, [
+      el('div', { class: 'head' }, [badge('patch'), el('h3', { text: t().push })]),
+      el('p', { text: t().pushCard }),
+      el('button', { type: 'button', class: 'btn primary', text: t().pushCardBtn, on: { click: openSettings } })
+    ]);
   }
 
   /* ================= Definições ================= */
@@ -686,10 +788,10 @@
       el('p', { class: 'lbl', id: 'lbl-lang', text: L.language }),
       el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'lbl-lang' }, [['en', 'English'], ['pt', 'Português'], ['fr', 'Français']].map(function (o) {
         return el('button', { type: 'button', lang: o[0], 'aria-pressed': S.lang === o[0] ? 'true' : 'false', text: o[1], on: { click: function () {
-          S.lang = o[0]; save('ca-lang', S.lang); render(true); openSettings();
+          S.lang = o[0]; save('ca-lang', S.lang); pushSetLang(); render(true); openSettings();
         } } });
       }))
-    ]));
+    ].concat(pushSection() || [])));
     if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
   }
 
@@ -734,7 +836,10 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.data && S.data.updatedAt && Date.now() - new Date(S.data.updatedAt).getTime() > 30 * 60 * 1000) loadData();
   });
+  var HASH_TABS = { '#map': 0, '#alerts': 1, '#breaches': 2, '#history': 3, '#help': 4 };
+  if (HASH_TABS[location.hash] !== undefined) S.tab = HASH_TABS[location.hash];
   render();
   loadData();
+  if (S.push && PUSH.appId && pushSupported()) loadOneSignal(pushSetLang);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* funciona sem modo offline */ });
 })();
