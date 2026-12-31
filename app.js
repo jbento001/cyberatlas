@@ -863,21 +863,21 @@
       hlTitle: 'Destaques', topCountry: function (c, n) { return 'País mais atingido esta semana: ' + c + ' (' + n + ')'; },
       rising: function (ty, p) { return ty + ' a subir: +' + p + '% esta semana'; }, common: function (ty, n) { return 'Mais comum esta semana: ' + ty + ' (' + n + ')'; },
       busiest: function (d, n) { return 'Dia mais ativo dos últimos 30 dias: ' + d + ' (' + n + ' notícias)'; },
-      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' notícia' : ' notícias'); } },
+      replayDay: function (d, n) { return '7 dias até ' + d + ' \u00B7 ' + n + (n === 1 ? ' notícia' : ' notícias'); } },
     en: { newBadge: 'New', newPill: function (n) { return n === 1 ? '1 new item since you last looked' : n + ' new items since you last looked'; },
       liveNote: 'Pulsing: last hour', replay: function (n) { return 'Replay ' + n + ' days'; }, stop: 'Stop',
       week: function (p) { return (p > 0 ? '\u2191 ' : p < 0 ? '\u2193 ' : '= ') + Math.abs(p) + '% vs. previous week'; },
       hlTitle: 'Highlights', topCountry: function (c, n) { return 'Most targeted country this week: ' + c + ' (' + n + ')'; },
       rising: function (ty, p) { return ty + ' rising: +' + p + '% this week'; }, common: function (ty, n) { return 'Most common this week: ' + ty + ' (' + n + ')'; },
       busiest: function (d, n) { return 'Busiest day in the last 30 days: ' + d + ' (' + n + ' stories)'; },
-      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' story' : ' stories'); } },
+      replayDay: function (d, n) { return '7 days to ' + d + ' \u00B7 ' + n + (n === 1 ? ' story' : ' stories'); } },
     fr: { newBadge: 'Nouveau', newPill: function (n) { return n === 1 ? '1 nouveauté depuis votre dernière visite' : n + ' nouveautés depuis votre dernière visite'; },
       liveNote: 'Clignote : dernière heure', replay: function (n) { return 'Revoir ' + n + ' jours'; }, stop: 'Arrêter',
       week: function (p) { return (p > 0 ? '\u2191 ' : p < 0 ? '\u2193 ' : '= ') + Math.abs(p) + ' % vs semaine précédente'; },
       hlTitle: 'À la une', topCountry: function (c, n) { return 'Pays le plus touché cette semaine : ' + c + ' (' + n + ')'; },
       rising: function (ty, p) { return ty + ' en hausse : +' + p + ' % cette semaine'; }, common: function (ty, n) { return 'Le plus fréquent cette semaine : ' + ty + ' (' + n + ')'; },
       busiest: function (d, n) { return 'Jour le plus actif des 30 derniers jours : ' + d + ' (' + n + ' articles)'; },
-      replayDay: function (d, n) { return d + ' \u00B7 ' + n + (n === 1 ? ' article' : ' articles'); } }
+      replayDay: function (d, n) { return '7 jours jusqu\u2019au ' + d + ' \u00B7 ' + n + (n === 1 ? ' article' : ' articles'); } }
   };
 
   function isNew(it) { return !!(it && it.id && S.newIds[it.id]); }
@@ -965,7 +965,13 @@
   // Replay: anima o mapa dia a dia com os países de cada dia
   function startReplay(svg, map) {
     var days = series('n', 30); if (days.length < 2) return;
-    var mx = 1; days.forEach(function (r) { var c = r.row.c || {}; Object.keys(c).forEach(function (k) { mx = Math.max(mx, c[k]); }); });
+    // Cada fotograma mostra a soma dos 7 dias até essa data (o mapa vai-se enchendo, sem piscar)
+    var frames = days.map(function (r, i) {
+      var c = {}, n = 0;
+      days.slice(Math.max(0, i - 6), i + 1).forEach(function (x) { n += x.v; var cc = x.row.c || {}; Object.keys(cc).forEach(function (k) { c[k] = (c[k] || 0) + cc[k]; }); });
+      return { k: r.k, c: c, n: n };
+    });
+    var mx = 1; frames.forEach(function (f) { Object.keys(f.c).forEach(function (k) { mx = Math.max(mx, f.c[k]); }); });
     var paths = svg.querySelectorAll('[data-k]');
     var label = el('div', { class: 'replay-label', role: 'status', 'aria-live': 'polite' });
     var bar = el('div', { class: 'replay-bar' }, [el('i')]);
@@ -974,15 +980,15 @@
     if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = DY[S.lang].stop; btn.firstChild.textContent = '\u25A0 '; }
     var i = 0, step = prefersReduced() ? 1100 : 600;
     function frame() {
-      var r = days[i], c = r.row.c || {};
+      var r = frames[i], c = r.c;
       Array.prototype.forEach.call(paths, function (p) {
         var lv = level(c[p.getAttribute('data-k')] || 0, mx);
         p.setAttribute('class', 'c' + (lv ? ' l' + lv : ''));
       });
-      label.textContent = DY[S.lang].replayDay(fmtDay(r.k), r.v);
-      bar.firstChild.style.width = ((i + 1) / days.length * 100).toFixed(1) + '%';
+      label.textContent = DY[S.lang].replayDay(fmtDay(r.k), r.n);
+      bar.firstChild.style.width = ((i + 1) / frames.length * 100).toFixed(1) + '%';
       i++;
-      S.replay = setTimeout(i < days.length ? frame : function () { S.replay = setTimeout(stopReplay, 1400); }, step);
+      S.replay = setTimeout(i < frames.length ? frame : function () { S.replay = setTimeout(stopReplay, 1400); }, step);
     }
     S.replay = -1; frame();
   }
