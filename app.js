@@ -56,6 +56,7 @@
       installTitle: 'Instalar a app', installBtn: 'Instalar o AttackAware',
       installIos: 'No iPhone: toque em Partilhar e depois em "Adicionar ao ecrã principal".',
       installOther: 'No Android: menu do navegador e "Instalar app" ou "Adicionar ao ecrã principal".',
+      privacyLink: 'Política de privacidade', contactLink: 'Contacto',
       aboutTitle: 'Fontes e privacidade',
       about: 'O AttackAware resume automaticamente notícias e alertas públicos e liga sempre à fonte original. As ações sugeridas são conselhos gerais, iguais para cada tipo de incidente. Não há contas, publicidade nem rastreio: tema, idioma e escolhas ficam só neste dispositivo.',
       sourcesLabel: 'Fontes: ', skip: 'Saltar para o conteúdo'
@@ -112,6 +113,7 @@
       installTitle: 'Install the app', installBtn: 'Install AttackAware',
       installIos: 'On iPhone: tap Share, then "Add to Home Screen".',
       installOther: 'On Android: open the browser menu and tap "Install app" or "Add to Home screen".',
+      privacyLink: 'Privacy policy', contactLink: 'Contact',
       aboutTitle: 'Sources and privacy',
       about: 'AttackAware automatically summarises public news and alerts and always links to the original source. Suggested actions are general advice, the same for each type of incident. There are no accounts, ads or tracking: theme, language and choices stay on this device.',
       sourcesLabel: 'Sources: ', skip: 'Skip to content'
@@ -168,6 +170,7 @@
       installTitle: 'Installer l\u2019app', installBtn: 'Installer AttackAware',
       installIos: 'Sur iPhone : touchez Partager, puis « Sur l\u2019écran d\u2019accueil ».',
       installOther: 'Sur Android : menu du navigateur, puis « Installer l\u2019application » ou « Ajouter à l\u2019écran d\u2019accueil ».',
+      privacyLink: 'Politique de confidentialité', contactLink: 'Contact',
       aboutTitle: 'Sources et confidentialité',
       about: 'AttackAware résume automatiquement des actualités et des alertes publiques et renvoie toujours à la source d\u2019origine. Les actions proposées sont des conseils généraux, identiques pour chaque type d\u2019incident. Pas de compte, pas de publicité, pas de suivi : thème, langue et choix restent sur cet appareil.',
       sourcesLabel: 'Sources : ', skip: 'Aller au contenu'
@@ -311,7 +314,13 @@
         .catch(function () { S.status = 'fail'; render(true); });
     }
     if (valid(cached) && !S.data) { S.data = cached; S.status = 'cached'; render(true); }
-    return fetchJson(url, 25000).then(function (d) {
+    // Primeiro a cache rápida (Cloudflare); se falhar, o Apps Script diretamente.
+    var fast = (window.ATTACKAWARE_DATA_CACHE_URL || '').trim();
+    var get = fast
+      ? fetchJson(fast, 8000).then(function (d) { if (!valid(d)) throw new Error('invalid'); return d; })
+          .catch(function () { return fetchJson(url, 25000); })
+      : fetchJson(url, 25000);
+    return get.then(function (d) {
       if (!valid(d)) throw new Error('invalid');
       S.data = d; S.status = 'live'; save('ca-data', d); render(true);
     }).catch(function () { S.status = valid(S.data) ? 'cached' : 'fail'; render(true); });
@@ -689,7 +698,8 @@
     var names = (S.data && S.data.sources ? S.data.sources : []).map(function (s) { return s.name; }).join(', ');
     main.appendChild(el('section', { class: 'card' }, [el('h2', { text: L.aboutTitle }), el('p', { text: L.about }),
       PUSH.appId ? el('p', { text: L.pushPrivacy }) : null,
-      names ? el('p', { class: 'fine', text: L.sourcesLabel + names + '.' }) : null, el('p', { class: 'fine', text: L.hibpCredit })]));
+      names ? el('p', { class: 'fine', text: L.sourcesLabel + names + '.' }) : null, el('p', { class: 'fine', text: L.hibpCredit }),
+      el('p', { class: 'fine' }, [el('a', { href: 'privacy.html#' + S.lang, text: L.privacyLink }), ' · ', el('a', { href: 'mailto:hello@attackaware.app', text: L.contactLink + ': hello@attackaware.app' })])]));
   }
 
 
