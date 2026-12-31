@@ -410,7 +410,9 @@
   }
   function listOf(main, list) {
     if (!list.length) { main.appendChild(el('p', { class: 'empty', text: t().empty })); return; }
-    list.forEach(function (it) { main.appendChild(it.src === 'hibp' ? breachCard(it) : itemCard(it)); });
+    var box = el('div', { class: 'cards' });
+    list.forEach(function (it) { box.appendChild(it.src === 'hibp' ? breachCard(it) : itemCard(it)); });
+    main.appendChild(box);
   }
   function downCard() {
     return el('section', { class: 'card' }, [
@@ -513,30 +515,32 @@
     var exploited = (d.alerts || []).filter(function (a) { return a.exploited && within(a, 7 * 864e5); }).length;
     var breaches7 = (d.breaches || []).filter(function (b) { return within(b, 7 * 864e5); }).length;
     var day = news.filter(function (n) { return within(n, 864e5); }).length;
-    main.appendChild(el('div', { class: 'stats' }, [
+    var colL = el('div', { class: 'col-l' }), colR = el('div', { class: 'col-r' });
+    main.appendChild(el('div', { class: 'split' }, [colL, colR]));
+    colL.appendChild(el('div', { class: 'stats' }, [
       el('div', { class: 'stat red' }, [el('b', { text: String(day) }), el('span', { text: t().stats[0] })]),
       el('div', { class: 'stat amber' }, [el('b', { text: String(exploited) }), el('span', { text: t().stats[1] })]),
       el('div', { class: 'stat blue' }, [el('b', { text: String(breaches7) }), el('span', { text: t().stats[2] })])
     ]));
 
     var groups = {}; news.forEach(function (it) { if (it.country && it.country.code) groups[it.country.code] = (groups[it.country.code] || 0) + 1; });
-    main.appendChild(mapCard(groups));
+    colL.appendChild(mapCard(groups));
     var noPlace = news.filter(function (it) { return !it.country; }).length;
-    main.appendChild(el('p', { class: 'hint', text: t().mapHint + (noPlace ? ' ' + t().noPlace(noPlace) : '') }));
+    colL.appendChild(el('p', { class: 'hint', text: t().mapHint + (noPlace ? ' ' + t().noPlace(noPlace) : '') }));
 
     var ranked = Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a] || countryName(a).localeCompare(countryName(b)); });
     if (ranked.length) {
-      main.appendChild(el('div', { class: 'row', role: 'group', 'aria-label': t().countries }, ranked.map(function (code) {
+      colL.appendChild(el('div', { class: 'row', role: 'group', 'aria-label': t().countries }, ranked.map(function (code) {
         var on = S.country === code;
         return el('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', on: { click: function () { pickCountry(code); } } },
           [countryName(code), el('span', { class: 'n', text: String(groups[code]) })]);
       })));
     }
     var base = S.country ? news.filter(function (it) { return it.country && it.country.code === S.country; }) : news;
-    if (S.country) main.appendChild(el('h2', { class: 'screen-title', style: 'font-size:19px', text: t().inCountry(countryName(S.country), base.length) }));
-    main.appendChild(mineBlock());
-    var tf = typeFilter(base); if (tf) main.appendChild(tf);
-    listOf(main, applyFilters(base));
+    if (S.country) colR.appendChild(el('h2', { class: 'screen-title', style: 'font-size:19px', text: t().inCountry(countryName(S.country), base.length) }));
+    colR.appendChild(mineBlock());
+    var tf = typeFilter(base); if (tf) colR.appendChild(tf);
+    listOf(colR, applyFilters(base));
   }
 
   function screenAlerts(main) {
@@ -829,6 +833,7 @@
     banner();
     var main = document.getElementById('main'), top = main.scrollTop;
     main.textContent = '';
+    main.setAttribute('data-tab', String(S.tab));
     main.appendChild(el('h1', { class: 'screen-title', text: L.titles[S.tab] }));
     if (L.subs[S.tab]) main.appendChild(el('p', { class: 'screen-sub', text: L.subs[S.tab] }));
     if (!S.data) main.appendChild(el('p', { class: 'empty', text: S.status === 'fail' ? L.loadFail : '\u2026' }));

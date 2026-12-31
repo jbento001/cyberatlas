@@ -188,8 +188,34 @@ details[open] summary .chev { transform: rotate(180deg); }
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 30; }
 .noscript { padding: 20px; }
 
+/* Contentores: no telemóvel não alteram nada */
+.split, .col-l, .col-r, .cards { display: contents; }
+.col-l > *, .col-r > *, .cards > * { flex-shrink: 0; }
+
 @media (min-width: 800px) {
   .tabs { max-width: 760px; width: 100%; margin: 0 auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; }
+}
+
+/* Computador: aproveitar a largura */
+@media (min-width: 1100px) {
+  main { max-width: 1440px; padding: 20px 28px 28px; }
+  .tabs { max-width: 1440px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  /* Mapa: à esquerda fixo; lista à direita */
+  .split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .col-l { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; }
+  .col-r { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-r .cards { grid-template-columns: minmax(0, 1fr); }
+  .col-l .row, .col-r .row, main[data-tab="1"] > .row { flex-wrap: wrap; overflow: visible; }
+  /* Histórico e Ajuda em duas colunas */
+  main[data-tab="3"], main[data-tab="4"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  main[data-tab="3"] > .screen-title, main[data-tab="3"] > .screen-sub, main[data-tab="3"] > .seg, main[data-tab="3"] > .stats, main[data-tab="3"] > .card:last-child,
+  main[data-tab="4"] > .screen-title, main[data-tab="4"] > .screen-sub, main[data-tab="4"] > .empty { grid-column: 1 / -1; }
+  main[data-tab="3"] > .stats + .card:nth-last-child(2) { grid-column: 1 / -1; }
+  main[data-tab="3"] > .screen-sub, main[data-tab="4"] > .screen-sub { margin-top: -10px; }
+}
+@media (min-width: 1500px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
